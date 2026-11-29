@@ -36,8 +36,8 @@
 1. No navegador do celular, abra **railway.com**, toque em **Login** e escolha **GitHub**.
 2. Toque em **New Project → Deploy from GitHub repo** e escolha `achadinhos-mlshopee`. Se ele não aparecer, toque em *Configure GitHub App* e libere o repositório.
 3. O Railway detecta o `Dockerfile` e o `railway.json` sozinho. **Antes de usar**, configure os itens abaixo.
-4. **Variables** (aba do serviço) → **New Variable**: `PAINEL_SENHA` = uma senha forte. Use só essa variável; as credenciais vão pelo painel.
-5. **Volume:** no canvas do projeto, toque no serviço → **Settings** (ou o botão **+ / New Volume**). Crie um volume com **Mount path** = `/app/dados`.
+4. **Variables** (aba do serviço) → **New Variable**: `PAINEL_SENHA` = uma senha forte, com **no mínimo 12 caracteres** (sem ela, ou se for curta, o robô não inicia). Use só essa variável; as credenciais vão pelo painel.
+5. **Volume:** no canvas do projeto, toque no serviço → **Settings** (ou o botão **+ / New Volume**). Crie um volume com **Mount path** = `/app/dados`. **Sem esse volume, todo novo deploy apaga banco, histórico e credenciais.** O volume não pode ser criado pelo `railway.json`; é preciso fazer este passo à mão. Mantenha 1 réplica, porque volumes do Railway não são compartilhados entre réplicas.
 6. **Settings → Networking → Generate Domain**. Você recebe um endereço `https://xxxx.up.railway.app`.
 7. **Limite de gasto:** em **Account → Usage / Billing**, defina um *usage limit* (ex.: US$ 6). Assim nunca há cobrança surpresa.
 8. Aguarde o deploy ficar **Active** (verde). Abra o endereço, digite qualquer usuário e a senha do passo 4.

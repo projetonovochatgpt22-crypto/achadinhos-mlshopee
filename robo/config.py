@@ -30,6 +30,21 @@ CHAVES = {
     "PAINEL_SENHA": True,
 }
 _lock = threading.Lock()
+SENHA_MIN = 12
+
+
+def senha_ok(v: str) -> bool:
+    return len(v or "") >= SENHA_MIN
+
+
+def ocultar(texto: str) -> str:
+    """Remove valores de segredos de mensagens/logs (ex.: token do Telegram dentro de URLs)."""
+    texto = str(texto)
+    for k, secreto in CHAVES.items():
+        v = os.environ.get(k, "")
+        if secreto and len(v) >= 6:
+            texto = texto.replace(v, "••••")
+    return texto
 
 
 def _ler_arquivo() -> dict:
@@ -56,6 +71,9 @@ def get(chave: str, padrao: str = "") -> str:
 
 def salvar(novos: dict):
     """Grava chaves permitidas no .env (valor vazio = mantém o atual)."""
+    nova_senha = str(novos.get("PAINEL_SENHA") or "").strip()
+    if nova_senha and not nova_senha.startswith("••••") and not senha_ok(nova_senha):
+        raise ValueError(f"PAINEL_SENHA precisa ter pelo menos {SENHA_MIN} caracteres")
     with _lock:
         vals = _ler_arquivo()
         for k, v in novos.items():

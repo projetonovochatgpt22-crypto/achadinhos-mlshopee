@@ -61,9 +61,9 @@ def main():
         if s.connect_ex(("127.0.0.1" if HOST in ("0.0.0.0", "::") else HOST, PORTA)) == 0:
             print(f"A porta {PORTA} já está em uso. Defina ROBO_PORTA para outra porta.")
             return
-    if HOST not in ("127.0.0.1", "localhost", "::1") and not config.get("PAINEL_SENHA"):
-        print("Segurança: para expor o painel na rede (ROBO_HOST diferente de 127.0.0.1) defina PAINEL_SENHA "
-              "(variável de ambiente ou dados/.env). Encerrando.")
+    if HOST not in ("127.0.0.1", "localhost", "::1") and not config.senha_ok(config.get("PAINEL_SENHA")):
+        print(f"Segurança: para expor o painel na rede (ROBO_HOST diferente de 127.0.0.1) defina PAINEL_SENHA "
+              f"com pelo menos {config.SENHA_MIN} caracteres (variável de ambiente ou dados/.env). Encerrando.")
         sys.exit(2)
     PID.write_text(str(os.getpid()))
     fmt = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -72,6 +72,9 @@ def main():
     raiz = logging.getLogger()
     raiz.setLevel(logging.INFO)
     raiz.addHandler(arq)
+    # httpx registra URLs completas em INFO (a URL do Telegram contém o token) -> silenciar
+    for ruidoso in ("httpx", "httpcore"):
+        logging.getLogger(ruidoso).setLevel(logging.WARNING)
     if sys.stdout:
         con = logging.StreamHandler(sys.stdout)
         con.setFormatter(fmt)

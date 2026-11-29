@@ -2,6 +2,7 @@
 import base64
 import logging
 import secrets
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -30,22 +31,52 @@ async def ciclo(app):
 app = FastAPI(title="Robô de Achadinhos", lifespan=ciclo, docs_url=None, redoc_url=None)
 
 
+_falhas: dict[str, list[float]] = {}
+MAX_FALHAS, JANELA_FALHAS = 10, 900  # 10 senhas erradas em 15 min -> bloqueio temporário do IP
+
+
+def _ip(request: Request) -> str:
+    # atrás de proxy (Railway/Caddy) o IP real vem no X-Forwarded-For
+    return (request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+            or (request.client.host if request.client else "?"))
+
+
 @app.middleware("http")
 async def autenticacao(request: Request, call_next):
+    if request.url.path == "/saude":
+        return await call_next(request)
+    # Proteção contra CSRF: ações (não-GET) só da própria origem do painel
+    if request.method not in ("GET", "HEAD", "OPTIONS"):
+        origem = request.headers.get("origin")
+        if origem and origem.split("://", 1)[-1] != request.headers.get("x-forwarded-host", request.headers.get("host", "")):
+            return JSONResponse({"erro": "origem não permitida"}, status_code=403)
     senha = config.get("PAINEL_SENHA")
-    if senha and request.url.path != "/saude":
+    if senha:
+        ip = _ip(request)
+        agora = time.time()
+        recentes = [t for t in _falhas.get(ip, []) if agora - t < JANELA_FALHAS]
+        _falhas[ip] = recentes
+        if len(recentes) >= MAX_FALHAS:
+            return JSONResponse({"erro": "muitas tentativas; aguarde 15 minutos"}, status_code=429)
         cab = request.headers.get("authorization", "")
         ok = False
         if cab.lower().startswith("basic "):
             try:
-                _, _, dada = base64.b64decode(cab[6:]).decode().partition(":")
-                ok = secrets.compare_digest(dada, senha)
+                _, _, dada = base64.b64decode(cab[6:]).decode("utf-8").partition(":")
+                ok = secrets.compare_digest(dada.encode("utf-8"), senha.encode("utf-8"))
             except Exception:
                 ok = False
+            if not ok:
+                recentes.append(agora)
         if not ok:
             return JSONResponse({"erro": "autenticação necessária"}, status_code=401,
-                                headers={"WWW-Authenticate": 'Basic realm="Robo"'})
-    return await call_next(request)
+                                headers={"WWW-Authenticate": 'Basic realm="Robo", charset="UTF-8"'})
+    response = await call_next(request)
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.get("/saude")
@@ -59,10 +90,16 @@ def saude_publica():
 def backup():
     """Cópia consistente do banco para download (migração/backup pelo celular)."""
     import sqlite3
+    from starlette.background import BackgroundTask
     destino = config.DADOS / "backup-robo.db"
-    with sqlite3.connect(destino) as dst:
+    destino.unlink(missing_ok=True)
+    dst = sqlite3.connect(destino)
+    try:
         db.conectar().backup(dst)
-    return FileResponse(destino, filename=f"robo-backup-{db.agora()}.db", media_type="application/octet-stream")
+    finally:
+        dst.close()
+    return FileResponse(destino, filename=f"robo-backup-{db.agora()}.db", media_type="application/octet-stream",
+                        background=BackgroundTask(lambda: destino.unlink(missing_ok=True)))
 
 
 @app.get("/")
@@ -143,7 +180,10 @@ def get_cred():
 
 @app.post("/api/credenciais")
 def post_cred(d: dict = Body(...)):
-    config.salvar(d)
+    try:
+        config.salvar(d)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
     return get_cred()
 
 
