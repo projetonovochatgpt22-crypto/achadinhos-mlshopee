@@ -1,10 +1,28 @@
-# Nuvem / servidor 24h:  docker compose up -d
-# Defina PAINEL_SENHA (obrigatória quando exposto). Dados e .env ficam no volume ./dados
+# Servidor 24h (VPS / Oracle / Google Cloud):
+#   docker compose up -d --build                 -> painel só em http://127.0.0.1:8000 do servidor
+#   docker compose --profile https up -d --build -> painel com HTTPS em https://$DOMINIO (Caddy)
+# PAINEL_SENHA é obrigatória: defina em ./dados/.env (o script scripts/instalar-servidor.sh faz isso).
 services:
   robo:
     build: .
     restart: unless-stopped
-    ports: ["8000:8000"]
+    ports: ["127.0.0.1:8000:8000"]
     volumes: ["./dados:/app/dados"]
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+  caddy:
+    image: caddy:2.8
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on: [robo]
+    ports: ["80:80", "443:443"]
     environment:
-      - PAINEL_SENHA=${PAINEL_SENHA}
+      - DOMINIO=${DOMINIO:-localhost}  # o script de instalação grava DOMINIO no .env ao lado deste arquivo
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_dados:/data
+
+volumes:
+  caddy_dados:

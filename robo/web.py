@@ -33,7 +33,7 @@ app = FastAPI(title="Robô de Achadinhos", lifespan=ciclo, docs_url=None, redoc_
 @app.middleware("http")
 async def autenticacao(request: Request, call_next):
     senha = config.get("PAINEL_SENHA")
-    if senha:
+    if senha and request.url.path != "/saude":
         cab = request.headers.get("authorization", "")
         ok = False
         if cab.lower().startswith("basic "):
@@ -46,6 +46,23 @@ async def autenticacao(request: Request, call_next):
             return JSONResponse({"erro": "autenticação necessária"}, status_code=401,
                                 headers={"WWW-Authenticate": 'Basic realm="Robo"'})
     return await call_next(request)
+
+
+@app.get("/saude")
+def saude_publica():
+    """Verificação de vida para Docker/plataformas (sem dados sensíveis, sem senha)."""
+    db.scalar("SELECT 1")
+    return {"ok": True}
+
+
+@app.get("/api/backup")
+def backup():
+    """Cópia consistente do banco para download (migração/backup pelo celular)."""
+    import sqlite3
+    destino = config.DADOS / "backup-robo.db"
+    with sqlite3.connect(destino) as dst:
+        db.conectar().backup(dst)
+    return FileResponse(destino, filename=f"robo-backup-{db.agora()}.db", media_type="application/octet-stream")
 
 
 @app.get("/")

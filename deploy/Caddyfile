@@ -1,0 +1,5 @@
+# HTTPS automático (Let's Encrypt). DOMINIO pode ser seu domínio ou <IP>.sslip.io (gratuito).
+{$DOMINIO} {
+	encode gzip
+	reverse_proxy robo:8000
+}
