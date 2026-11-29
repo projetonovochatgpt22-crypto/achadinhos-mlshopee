@@ -1,0 +1,108 @@
+# Robô na nuvem: uma rodada do MESMO motor do Windows a cada 30 min, grátis (repositório público).
+# Pesquisa -> mesmas regras -> link de afiliado validado -> Telegram PRIVADO -> página de achadinhos (GitHub Pages).
+# Credenciais: Settings -> Secrets and variables -> Actions (nunca no código). Ver docs/NUVEM.md.
+name: Robô na nuvem
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+    inputs:
+      ml_code:
+        description: "Só para conectar o Mercado Livre: cole a URL de retorno (com ?code=TG-...)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: robo-nuvem
+  cancel-in-progress: false
+
+jobs:
+  rodar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      ROBO_DADOS: dados
+      ROBO_DB: dados/robo.db
+      ROBO_ENV_FILE: /dev/null
+      CHAVE_ESTADO: ${{ secrets.ESTADO_CHAVE || secrets.TELEGRAM_BOT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # Estado (banco SQLite com histórico, fila e tokens do ML) fica no cache do Actions, CRIPTOGRAFADO.
+      - name: Restaurar estado
+        uses: actions/cache/restore@v4
+        with:
+          path: estado.enc
+          key: estado-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: estado-
+
+      - name: Abrir estado
+        run: |
+          mkdir -p dados
+          if [ -f estado.enc ] && [ -n "$CHAVE_ESTADO" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:CHAVE_ESTADO -in estado.enc | tar xz \
+              || echo "Estado anterior ilegível (chave mudou?). Começando do zero."
+          fi
+
+      - name: Rodada do robô
+        env:
+          ML_CODE: ${{ github.event.inputs.ml_code }}
+          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+          SHOPEE_APP_SECRET: ${{ secrets.SHOPEE_APP_SECRET }}
+          ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
+          ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
+          ML_REDIRECT_URI: ${{ secrets.ML_REDIRECT_URI }}
+          ML_AFILIADO_MATT_WORD: ${{ secrets.ML_AFILIADO_MATT_WORD }}
+          ML_AFILIADO_MATT_TOOL: ${{ secrets.ML_AFILIADO_MATT_TOOL }}
+          ML_LINK_CONFIRMADO: ${{ vars.ML_LINK_CONFIRMADO }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -n "$ML_CODE" ]; then echo "::add-mask::$ML_CODE"; fi
+          python -m robo.ciclo --saida site --ajustes config/ajustes.json
+
+      - name: Guardar estado
+        if: always()
+        run: |
+          if [ -n "$CHAVE_ESTADO" ] && [ -d dados ]; then
+            tar cz dados | openssl enc -aes-256-cbc -pbkdf2 -pass env:CHAVE_ESTADO -out estado.enc
+          fi
+
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('estado.enc') != ''
+        with:
+          path: estado.enc
+          key: estado-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Montar página
+        if: always()
+        run: |
+          mkdir -p site
+          cp pagina/index.html site/index.html
+          cp -r previa site/previa
+          touch site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        if: always()
+        with:
+          path: site
+
+      - id: deploy
+        if: always()
+        uses: actions/deploy-pages@v4
