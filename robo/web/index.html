@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robô de Achadinhos</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1d2330;--mut:#6b7280;--bd:#e3e6eb;--pri:#ee4d2d;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--ml:#2d3277}
+@media (prefers-color-scheme:dark){:root{--bg:#11141a;--card:#1a1f28;--tx:#e6e8ec;--mut:#9aa3b2;--bd:#2a313d;--ml:#8f96ff}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;flex:1}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--bd)}
+nav button{white-space:nowrap}
+main{padding:16px;max-width:1280px;margin:0 auto}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:12px}
+.kpi b{display:block;font-size:24px}.kpi span{color:var(--mut);font-size:12px}
+button,.btn{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit;text-decoration:none;display:inline-block}
+button.pri,.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}button.on{background:var(--tx);color:var(--bg)}
+input,select,textarea{font:inherit;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);width:100%}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 6px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}.tw{overflow-x:auto}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid var(--bd)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mut{color:var(--mut)}
+.shopee{color:var(--pri)}.mercadolivre{color:var(--ml)}
+.sw{display:flex;align-items:center;gap:8px;margin:6px 0}.sw input{width:auto}
+img.th{width:44px;height:44px;object-fit:cover;border-radius:6px}
+h2{font-size:16px;margin:0 0 10px}small{color:var(--mut)}
+.hide{display:none}#toast{position:fixed;bottom:16px;right:16px;background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:8px;opacity:0;transition:.3s;max-width:90vw}
+</style>
+</head>
+<body>
+<header><h1>🤖 Robô de Achadinhos <small id="hdr"></small></h1>
+<button id="btnLiga" class="pri" onclick="ligar()">…</button></header>
+<nav id="nav"></nav>
+<main>
+<section id="t-painel"></section>
+<section id="t-fila" class="hide"></section>
+<section id="t-produtos" class="hide"></section>
+<section id="t-publicacoes" class="hide"></section>
+<section id="t-contas" class="hide"></section>
+<section id="t-canais" class="hide"></section>
+<section id="t-config" class="hide"></section>
+<section id="t-comissoes" class="hide"></section>
+<section id="t-custos" class="hide"></section>
+<section id="t-erros" class="hide"></section>
+</main>
+<div id="toast"></div>
+<script>
+const ABAS={painel:"Painel",fila:"Fila",produtos:"Produtos",publicacoes:"Publicações",contas:"Contas de Afiliados",canais:"Telegram / WhatsApp",config:"Configurações",comissoes:"Comissões",custos:"Custos",erros:"Erros e Logs"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl=v=>v==null?"—":"R$ "+Number(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const dt=t=>t?new Date(t*1000).toLocaleString("pt-BR"):"—";
+const PL={shopee:"Shopee",mercadolivre:"Mercado Livre"};
+const COM={informada_api:"informada (API)",estimada_tabela:"estimada (tabela)",desconhecida:"desconhecida"};
+function toast(m){const t=$("#toast");t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,3500)}
+async function api(u,o={}){const r=await fetch(u,{headers:{"Content-Type":"application/json"},...o,body:o.body?JSON.stringify(o.body):undefined});if(!r.ok){const t=await r.text();toast("Erro: "+t.slice(0,200));throw t}return r.json()}
+const post=(u,b={})=>api(u,{method:"POST",body:b});
+let aba="painel",ST={};
+function nav(){$("#nav").innerHTML=Object.entries(ABAS).map(([k,v])=>`<button class="${k==aba?'on':''}" onclick="ir('${k}')">${v}</button>`).join("")}
+function ir(k){aba=k;location.hash=k;document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s.id!="t-"+k));nav();R[k]&&R[k]()}
+const comCell=p=>p.comissao_status=="desconhecida"?`<span class="mut">desconhecida</span>`:`${p.comissao_pct??"?"}% · <b>${brl(p.comissao_valor)}</b><br><small>${COM[p.comissao_status]||""}</small>`;
+
+async function ligar(){await post("/api/robo",{robo_ligado:!ST.ligado});toast(ST.ligado?"Robô desligado":"Robô ligado");await R.painel()}
+const R={};
+R.painel=async()=>{
+ ST=await api("/api/status");const t=ST.totais;
+ $("#btnLiga").textContent=ST.ligado?"⏸ Desligar robô":"▶ Ligar robô";
+ $("#hdr").innerHTML=ST.ligado?`<span class="ok">● ligado</span> · modo ${ST.modo}`:`<span class="bad">● desligado</span>`;
+ const k=(v,l)=>`<div class="card kpi"><b>${v}</b><span>${l}</span></div>`;
+ const con=(n,ok,s)=>`<div class="sw"><span class="${ok?'ok':'bad'}">●</span> ${n} <small>${esc(s||"")}</small></div>`;
+ const sa=ST.saude||{};const m=ST.motor||{};
+ const mot=p=>{const e=m[p]||{};return e.rodando?"pesquisando agora…":(e.proxima?"próxima pesquisa "+dt(e.proxima):(e.pausa||"aguardando"))+(e.resultado?` · última: ${e.resultado.encontrados} vistos / ${e.resultado.aprovados} aprovados`:"")};
+ $("#t-painel").innerHTML=`<div class="grid">${k(t.produtos,"Produtos encontrados")}${k(t.aprovados,"Aprovados")}${k(t.descartados,"Descartados")}${k(t.na_fila,"Aguardando publicação")}${k(t.aguardando_aprovacao,"Aguardando sua aprovação")}${k(t.publicacoes_24h,"Publicações 24h")}${k(t.publicacoes,"Publicações total")}${k(brl(t.comissao_potencial_fila),"Comissão potencial na fila")}${k(t.erros_24h,"Erros 24h")}</div>
+ <div class="row"><div class="card"><h2>Controles</h2>
+ <div class="sw"><input type="checkbox" ${ST.shopee_ativo?"checked":""} onchange="post('/api/robo',{shopee_ativo:this.checked})"> Shopee ativa</div>
+ <div class="sw"><input type="checkbox" ${ST.ml_ativo?"checked":""} onchange="post('/api/robo',{ml_ativo:this.checked})"> Mercado Livre ativo</div>
+ <label>Modo</label><select onchange="post('/api/robo',{modo:this.value}).then(R.painel)"><option value="automatico" ${ST.modo=="automatico"?"selected":""}>Automático (publica tudo que passar nos filtros)</option><option value="manual" ${ST.modo=="manual"?"selected":""}>Aprovação manual</option></select>
+ <p><button onclick="post('/api/garimpar/shopee').then(()=>toast('Pesquisa Shopee solicitada'))">🔎 Pesquisar Shopee agora</button> <button onclick="post('/api/garimpar/mercadolivre').then(()=>toast('Pesquisa ML solicitada'))">🔎 Pesquisar ML agora</button></p></div>
+ <div class="card"><h2>Conexões</h2>${con("Shopee",ST.conexoes.shopee&&sa.shopee?.ok,sa.shopee?.detalhe)}${con("Mercado Livre (busca)",ST.conexoes.mercadolivre&&sa.mercadolivre?.ok,sa.mercadolivre?.detalhe)}${con("Mercado Livre (links)",ST.conexoes.ml_link,ST.conexoes.ml_link?"etiqueta confirmada":"etiqueta não confirmada")}${con("Telegram",ST.conexoes.telegram&&sa.telegram?.ok,sa.telegram?.detalhe)}${con("WhatsApp",ST.conexoes.whatsapp&&sa.whatsapp?.ok,sa.whatsapp?.detalhe)}<button onclick="post('/api/testar/saude').then(R.painel)">↻ Verificar agora</button></div>
+ <div class="card"><h2>Por plataforma</h2><table><tr><th></th><th>Vistos</th><th>Aprov.</th><th>Desc.</th><th>Posts 24h</th></tr>${Object.entries(ST.plataformas).map(([p,v])=>`<tr><td class="${p}">${PL[p]}</td><td>${v.encontrados}</td><td>${v.aprovados}</td><td>${v.descartados}</td><td>${v.publicados_24h}</td></tr>`).join("")}</table>
+ <p><small><span class="shopee">Shopee:</span> ${mot("shopee")}<br><span class="mercadolivre">ML:</span> ${mot("mercadolivre")}</small></p></div></div>`;
+};
+R.fila=async()=>{const st=new URLSearchParams(location.hash.split("?")[1]||"").get("s")||"pendente";
+ const f=await api("/api/fila?status="+st);
+ $("#t-fila").innerHTML=`<div class="card"><h2>Fila inteligente (pontuação + comissão)</h2>
+ <select onchange="location.hash='fila?s='+this.value;R.fila()" style="max-width:220px">${["pendente","enviado","falhou","bloqueado","cancelado"].map(s=>`<option ${s==st?"selected":""}>${s}</option>`).join("")}</select>
+ <div class="tw"><table><tr><th></th><th>Produto</th><th>Canal</th><th>Preço</th><th>Comissão</th><th>Pont.</th><th>Prior.</th><th>Info</th><th></th></tr>
+ ${f.map(i=>`<tr><td><img class="th" src="${esc(i.imagem)}" loading="lazy"></td><td><span class="${i.plataforma}">${PL[i.plataforma]}</span><br>${esc(i.titulo)}</td><td>${esc(i.canal)}</td><td>${brl(i.preco)}<br><small>${i.desconto_pct||0}% off</small></td><td>${comCell(i)}</td><td>${i.pontuacao}</td><td>${i.prioridade}</td><td><small>${i.tentativas} tent. ${esc(i.erro||"")}</small></td>
+ <td>${st=="pendente"?`<button onclick="post('/api/fila/${i.id}/cancelar').then(R.fila)">Cancelar</button>`:`<button onclick="post('/api/fila/${i.id}/reenviar').then(R.fila)">Reenviar</button>`}</td></tr>`).join("")||"<tr><td colspan=9 class=mut>Vazio</td></tr>"}</table></div></div>`};
+R.produtos=async()=>{const p=new URLSearchParams(location.hash.split("?")[1]||"");
+ const lst=await api(`/api/produtos?status=${p.get("s")||""}&plataforma=${p.get("p")||""}&q=${encodeURIComponent(p.get("q")||"")}`);
+ const f=(k,v)=>{const n=new URLSearchParams(location.hash.split("?")[1]||"");n.set(k,v);location.hash="produtos?"+n;R.produtos()};window._fp=f;
+ $("#t-produtos").innerHTML=`<div class="card"><h2>Produtos</h2><div class="row">
+ <select onchange="_fp('s',this.value)">${["","aguardando_aprovacao","aprovado","na_fila","publicado","descartado","expirado"].map(s=>`<option value="${s}" ${s==(p.get("s")||"")?"selected":""}>${s||"todos os status"}</option>`).join("")}</select>
+ <select onchange="_fp('p',this.value)">${["","shopee","mercadolivre"].map(s=>`<option value="${s}" ${s==(p.get("p")||"")?"selected":""}>${PL[s]||"todas plataformas"}</option>`).join("")}</select>
+ <input placeholder="buscar título" value="${esc(p.get("q")||"")}" onchange="_fp('q',this.value)"></div>
+ <div class="tw"><table><tr><th></th><th>Produto</th><th>Preço</th><th>Desconto</th><th>Comissão</th><th>Vendas/Nota</th><th>Pont.</th><th>Status</th><th></th></tr>
+ ${lst.map(i=>`<tr><td><img class="th" src="${esc(i.imagem)}" loading="lazy"></td><td><span class="${i.plataforma}">${PL[i.plataforma]}</span> <a href="${esc(i.link_original)}" target="_blank" rel="noopener">${esc(i.titulo)}</a><br><small>${esc(i.loja||"")} ${i.reputacao_vendedor?"· "+esc(i.reputacao_vendedor):""}</small></td>
+ <td>${brl(i.preco)}${i.preco_original?`<br><small><s>${brl(i.preco_original)}</s> (${i.preco_original_fonte})</small>`:""}</td><td>${i.desconto_pct||0}%<br><small>real: ${i.desconto_real_pct??"—"}%</small></td><td>${comCell(i)}</td>
+ <td>${i.vendas??"—"} / ${i.avaliacao??"—"}</td><td><b>${i.pontuacao}</b></td><td>${esc(i.status)}<br><small>${esc(i.motivo||"")}</small></td>
+ <td><button onclick="post('/api/produtos/${i.id}/aprovar').then(r=>{toast('Enfileirado em '+r.enfileirados+' canal(is)');R.produtos()})">Publicar</button> <button onclick="post('/api/produtos/${i.id}/descartar').then(R.produtos)">Descartar</button></td></tr>`).join("")||"<tr><td colspan=9 class=mut>Nenhum produto ainda. Configure as Contas de Afiliados e ligue o robô.</td></tr>"}</table></div></div>`};
+R.publicacoes=async()=>{const l=await api("/api/publicacoes");
+ $("#t-publicacoes").innerHTML=`<div class="card"><h2>Histórico de publicações</h2><div class="tw"><table><tr><th>Data</th><th>Canal</th><th>Produto</th><th>Preço</th><th>Comissão potencial</th><th>Link</th></tr>
+ ${l.map(i=>`<tr><td>${dt(i.enviado_em)}</td><td>${esc(i.canal)}</td><td><span class="${i.plataforma}">${PL[i.plataforma]}</span> ${esc(i.titulo)}</td><td>${brl(i.preco)}</td><td>${i.comissao_status=="desconhecida"?"<span class=mut>desconhecida</span>":brl(i.comissao_valor)+" <small>"+COM[i.comissao_status]+"</small>"}</td><td><a href="${esc(i.link)}" target="_blank" rel="noopener">abrir</a></td></tr>`).join("")||"<tr><td colspan=6 class=mut>Nenhuma publicação.</td></tr>"}</table></div></div>`};
+const campo=(k,l,v,tp="text",ph="")=>`<label>${l}</label><input data-k="${k}" type="${tp}" value="${esc(v)}" placeholder="${esc(ph)}">`;
+const coletar=sel=>{const o={};document.querySelectorAll(sel+" [data-k]").forEach(e=>o[e.dataset.k]=e.type=="checkbox"?e.checked:e.value);return o};
+R.contas=async()=>{const c=await api("/api/credenciais");const v=c.valores;const aj=await api("/api/ajustes");
+ const res=(id)=>`<div id="${id}" class="mut" style="margin-top:6px"></div>`;
+ window._teste=async(s,id)=>{$("#"+id).textContent="testando…";const r=await post("/api/testar/"+s);$("#"+id).innerHTML=`<span class="${r.ok?'ok':'bad'}">${esc(r.detalhe)}</span>`};
+ window._salvarCred=async sel=>{await post("/api/credenciais",coletar(sel));toast("Salvo no arquivo .env");R.contas()};
+ window._link=async()=>{const r=await post("/api/link-teste",{url:$("#urlteste").value});$("#reslink").innerHTML=`<span class="${r.ok?'ok':'bad'}">${r.ok?"✔ convertido":"✖ falhou"}</span> ${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a>`:""} <small>${esc(r.detalhe||"")}</small>`};
+ window._mlcode=async()=>{const r=await post("/api/ml/codigo",{code:$("#mlcode").value});toast(r.ok?"Mercado Livre conectado":"Falhou: "+r.detalhe);R.contas()};
+ $("#t-contas").innerHTML=`<div class="card" id="cs"><h2><span class="shopee">Shopee</span> — Affiliate Open API</h2>
+ <small>Em <a href="https://affiliate.shopee.com.br/open_api" target="_blank" rel="noopener">affiliate.shopee.com.br/open_api</a> solicite acesso e copie AppID e Secret. A comissão de cada produto vem da própria API e os links são gerados com <code>generateShortLink</code> (com subId por canal/campanha).</small>
+ <div class="row">${campo("SHOPEE_APP_ID","AppID",v.SHOPEE_APP_ID)}${campo("SHOPEE_APP_SECRET","Secret",v.SHOPEE_APP_SECRET,"password","cole para alterar")}</div>
+ <p><button class="pri" onclick="_salvarCred('#cs')">Salvar</button> <button onclick="_teste('shopee','rs')">Testar conexão</button> <button onclick="post('/api/comissoes/sincronizar').then(r=>toast(r.ok?r.registros+' conversões lidas':r.detalhe))">Sincronizar comissões reais</button></p>${res("rs")}</div>
+ <div class="card" id="cm"><h2><span class="mercadolivre">Mercado Livre</span> — API oficial + Programa de Afiliados</h2>
+ <small><b>1) Busca de produtos:</b> crie uma aplicação em <a href="https://developers.mercadolivre.com.br/devcenter" target="_blank" rel="noopener">developers.mercadolivre.com.br/devcenter</a>, informe a URL de retorno (Redirect URI) abaixo exatamente igual à cadastrada, salve e clique em Conectar.</small>
+ <div class="row">${campo("ML_CLIENT_ID","Client ID (App ID)",v.ML_CLIENT_ID)}${campo("ML_CLIENT_SECRET","Client Secret",v.ML_CLIENT_SECRET,"password","cole para alterar")}${campo("ML_REDIRECT_URI","Redirect URI",v.ML_REDIRECT_URI,"text",location.origin+"/api/ml/callback")}</div>
+ <p><button class="pri" onclick="_salvarCred('#cm')">Salvar</button> ${c.ml_url_autorizacao?`<a class="btn" href="/api/ml/autorizar">🔗 Conectar conta ML</a>`:""} <button onclick="_teste('mercadolivre','rm')">Testar</button> ${c.ml_conectado?`<span class="ok">● conectado</span> <button onclick="post('/api/ml/desconectar').then(R.contas)">Desconectar</button>`:`<span class="bad">● não conectado</span>`}</p>
+ <small>Se a URL de retorno não for este computador (ex.: https), após autorizar cole aqui a URL para onde o ML te levou (ou só o <code>code</code>):</small>
+ <div class="row"><input id="mlcode" placeholder="https://...?code=TG-..."><button onclick="_mlcode()">Enviar código</button></div>${res("rm")}
+ <hr style="border:0;border-top:1px solid var(--bd);margin:14px 0"><small><b>2) Links de afiliado:</b> o Mercado Livre <u>não oferece API pública</u> para gerar links de afiliado. Gere UM link qualquer na <a href="https://www.mercadolivre.com.br/afiliados" target="_blank" rel="noopener">Central de Afiliados</a> (ou Barra de Afiliados), abra-o e copie os valores dos parâmetros <code>matt_word</code> e <code>matt_tool</code> do endereço final. O robô aplicará sua etiqueta no link oficial de cada produto.</small>
+ <div class="row">${campo("ML_AFILIADO_MATT_WORD","matt_word (sua etiqueta)",v.ML_AFILIADO_MATT_WORD)}${campo("ML_AFILIADO_MATT_TOOL","matt_tool",v.ML_AFILIADO_MATT_TOOL)}</div>
+ <p><button class="pri" onclick="_salvarCred('#cm')">Salvar</button></p>
+ <div class="sw"><input type="checkbox" ${aj.ml_link_confirmado?"checked":""} onchange="post('/api/ajustes',{ml_link_confirmado:this.checked}).then(()=>toast('ok'))"> <b>Formato confirmado</b> — testei um link gerado abaixo e o clique apareceu na minha Central de Afiliados. <small>(sem isso, nenhuma oferta ML é publicada)</small></div>
+ <label>Comissões ML por categoria (tabela oficial do programa, em %) — usadas como <b>estimativa</b></label>
+ <textarea id="tabml" rows="3" placeholder='{"MLB1051": 8, "MLB1574": 10}'>${esc(JSON.stringify(aj.ml_tabela_comissao))}</textarea>
+ <small>Categorias: MLB1000 Eletrônicos · MLB1051 Celulares · MLB1648 Informática · MLB1574 Casa · MLB5726 Eletrodomésticos · MLB1246 Beleza · MLB1430 Moda · MLB263532 Ferramentas · MLB1384 Bebês · MLB1132 Brinquedos · MLB1276 Esportes · MLB1144 Games</small>
+ <p><button onclick="try{post('/api/ajustes',{ml_tabela_comissao:JSON.parse($('#tabml').value||'{}')}).then(()=>toast('Tabela salva'))}catch(e){toast('JSON inválido')}">Salvar tabela</button></p></div>
+ <div class="card"><h2>Testar conversão de link</h2><small>Cole o link de um produto real da Shopee ou do Mercado Livre.</small><div class="row"><input id="urlteste" placeholder="https://shopee.com.br/... ou https://produto.mercadolivre.com.br/MLB-..."><button class="pri" onclick="_link()">Converter</button></div><div id="reslink" style="margin-top:8px;word-break:break-all"></div></div>
+ <div class="card" id="cp"><h2>Acesso ao painel</h2><small>Defina uma senha (obrigatória se for acessar fora deste computador). Usuário: qualquer.</small>${campo("PAINEL_SENHA","Senha do painel",v.PAINEL_SENHA,"password","cole para alterar")}<p><button onclick="_salvarCred('#cp')">Salvar</button></p></div>`};
+R.canais=async()=>{const l=await api("/api/canais");const v=(await api("/api/credenciais")).valores;const aj=await api("/api/ajustes");
+ window._salvarCanal=async(id)=>{const o=coletar("#cn"+id);o.id=id||undefined;o.ativo=!!o.ativo;await post("/api/canais",o);toast("Canal salvo");R.canais()};
+ window._testeTg=async id=>{const r=await post("/api/testar/telegram",{chat_id:$(`#cn${id} [data-k=destino]`).value});toast(r.detalhe)};
+ const form=c=>`<div class="card" id="cn${c.id||0}"><div class="row"><div><label>Tipo</label><select data-k="tipo">${["telegram","whatsapp"].map(t=>`<option ${t==c.tipo?"selected":""}>${t}</option>`).join("")}</select></div>
+ <div><label>Nome</label><input data-k="nome" value="${esc(c.nome||"")}"></div><div><label>Destino (chat_id/@canal ou telefones com DDI separados por vírgula)</label><input data-k="destino" value="${esc(c.destino||"")}" placeholder="-1001234567890"></div>
+ <div><label>Campanha / subId (rastreio Shopee)</label><input data-k="campanha" value="${esc(c.campanha||"")}" placeholder="grupo1"></div><div><label>Intervalo mínimo próprio (s)</label><input data-k="intervalo_seg" type="number" value="${c.intervalo_seg||0}"></div>
+ <div><label>Plataformas</label><input data-k="plataformas" value="${esc(c.plataformas||"shopee,mercadolivre")}"></div></div>
+ <div class="sw"><input type="checkbox" data-k="ativo" ${c.ativo!==0?"checked":""}> ativo ${c.ultimo_envio?`<small>último envio ${dt(c.ultimo_envio)}</small>`:""}</div>
+ <button class="pri" onclick="_salvarCanal(${c.id||0})">${c.id?"Salvar":"Adicionar canal"}</button> ${c.id?`<button onclick="_testeTg(${c.id})">Testar Telegram</button> <button onclick="api('/api/canais/${c.id}',{method:'DELETE'}).then(R.canais)">Remover</button>`:""}</div>`;
+ $("#t-canais").innerHTML=`<div class="card" id="ct"><h2>Telegram (Bot API oficial)</h2><small>Crie um bot com @BotFather, adicione-o como <b>administrador</b> do grupo/canal e cole o token.</small>${campo("TELEGRAM_BOT_TOKEN","Token do bot",v.TELEGRAM_BOT_TOKEN,"password","cole para alterar")}
+ <label>Chat para alertas de erro (opcional)</label><input id="alch" value="${esc(aj.telegram_chat_alertas)}">
+ <p><button class="pri" onclick="post('/api/credenciais',coletar('#ct')).then(()=>post('/api/ajustes',{telegram_chat_alertas:$('#alch').value})).then(()=>{toast('Salvo');R.canais()})">Salvar</button> <button onclick="post('/api/testar/telegram').then(r=>toast(r.detalhe))">Testar bot</button></p></div>
+ <div class="card" id="cw"><h2>WhatsApp Business Cloud API (oficial, Meta) — <span class="warn">gera custo por mensagem</span></h2><small>Somente envio de <b>modelo aprovado</b> para contatos que deram consentimento (opt-in). A Meta cobra por conversa/mensagem de marketing. Não envia para grupos comuns. Veja o README.</small>
+ <div class="row">${campo("WHATSAPP_TOKEN","Token de acesso",v.WHATSAPP_TOKEN,"password","cole para alterar")}${campo("WHATSAPP_PHONE_NUMBER_ID","Phone Number ID",v.WHATSAPP_PHONE_NUMBER_ID)}${campo("WHATSAPP_TEMPLATE","Nome do modelo",v.WHATSAPP_TEMPLATE)}${campo("WHATSAPP_TEMPLATE_IDIOMA","Idioma",v.WHATSAPP_TEMPLATE_IDIOMA,"text","pt_BR")}</div>
+ <p><button class="pri" onclick="_salvarCred('#cw')">Salvar</button> <button onclick="post('/api/testar/whatsapp').then(r=>toast(r.detalhe))">Testar</button></p></div>
+ <h2>Grupos e canais de publicação</h2>${l.map(form).join("")}${form({tipo:"telegram",ativo:1})}`};
+R.config=async()=>{const a=await api("/api/ajustes");
+ const n=(k,l,st="any")=>`<div><label>${l}</label><input data-k="${k}" type="number" step="${st}" value="${a[k]}"></div>`;
+ $("#t-config").innerHTML=`<div class="card" id="cf"><h2>Filtros de seleção</h2><div class="row">${n("comissao_min_pct","Comissão mínima (%)")}${n("comissao_min_valor","Comissão mínima por venda (R$)")}${n("desconto_min_pct","Desconto mínimo (%)")}${n("avaliacao_min","Avaliação mínima (0-5)")}${n("preco_min","Preço mínimo (R$)")}${n("preco_max","Preço máximo (R$)")}${n("pontuacao_min","Pontuação mínima para publicar (0-100)")}${n("vendas_min","Vendas mínimas")}
+ <div><label>Comissão desconhecida</label><select data-k="comissao_desconhecida"><option value="permitir" ${a.comissao_desconhecida=="permitir"?"selected":""}>permitir (pontuação neutra)</option><option value="bloquear" ${a.comissao_desconhecida=="bloquear"?"selected":""}>bloquear</option></select></div></div>
+ <h2 style="margin-top:16px">Frequência</h2><div class="row">${n("pesquisa_intervalo_min","Intervalo base de pesquisa (min, adaptativo)")}${n("paginas_por_consulta","Páginas por consulta")}${n("publicacao_intervalo_min_seg","Intervalo mínimo entre posts por canal (s)")}${n("publicacao_intervalo_max_seg","Intervalo máximo entre posts (s)")}${n("horario_inicio","Publicar a partir de (hora)")}${n("horario_fim","Publicar até (hora)")}</div>
+ <h2 style="margin-top:16px">Repetição</h2><div class="row">${n("dias_sem_repetir","Não repetir produto por (dias)")}${n("republicar_se_cair_pct","…exceto se o preço cair (%)")}</div>
+ <h2 style="margin-top:16px">Termos</h2><label>Termos extras de pesquisa (vírgula)</label><input data-k="termos_extras" value="${esc(a.termos_extras.join(", "))}"><label>Termos bloqueados (vírgula)</label><input data-k="termos_bloqueados" value="${esc(a.termos_bloqueados.join(", "))}">
+ <p><button class="pri" onclick="post('/api/ajustes',coletar('#cf')).then(()=>toast('Configurações salvas'))">Salvar</button></p></div>`};
+R.comissoes=async()=>{const c=await api("/api/comissoes");
+ $("#t-comissoes").innerHTML=`<div class="card"><h2>Comissões</h2><p class="mut">${esc(c.obs)}</p><div class="grid"><div class="card kpi"><b>${brl(c.potencial_publicado_30d)}</b><span>Potencial por venda das ofertas publicadas (30d) — não é ganho confirmado</span></div></div>
+ <h2>Publicações por tipo de comissão</h2><table><tr><th>Tipo</th><th>Publicações</th><th>Soma potencial</th></tr>${c.por_status.map(r=>`<tr><td>${COM[r.comissao_status]||r.comissao_status}</td><td>${r.n}</td><td>${brl(r.total)}</td></tr>`).join("")}</table>
+ <h2 style="margin-top:14px">Conversões reais (relatório oficial)</h2><table><tr><th>Plataforma</th><th>Status</th><th>Pedidos</th><th>Comissão</th></tr>${c.conversoes.map(r=>`<tr><td>${PL[r.plataforma]}</td><td>${r.status=="concluida"?"<span class=ok>aprovada/concluída</span>":"<span class=warn>pendente (estimada)</span>"}</td><td>${r.n}</td><td>${brl(r.total)}</td></tr>`).join("")||"<tr><td colspan=4 class=mut>Sem dados ainda.</td></tr>"}</table></div>`};
+R.custos=async()=>{const l=await api("/api/custos");
+ $("#t-custos").innerHTML=`<div class="card"><h2>Custos operacionais</h2><p class="mut">Nenhum serviço pago é ativado automaticamente. O robô não usa IA em execução.</p><div class="tw"><table><tr><th>Serviço</th><th>Uso</th><th>Custo</th><th>Limites</th><th>Em uso</th></tr>${l.map(s=>`<tr><td>${esc(s.servico)}</td><td>${esc(s.uso)}</td><td class="${/PAGO/.test(s.custo)?'warn':'ok'}">${esc(s.custo)}</td><td><small>${esc(s.limite)}</small></td><td>${s.ativo?"sim":"não"}</td></tr>`).join("")}</table></div></div>`};
+R.erros=async()=>{const [e,p]=await Promise.all([api("/api/erros"),api("/api/pesquisas")]);
+ $("#t-erros").innerHTML=`<div class="card"><h2>Erros</h2><div class="tw"><table><tr><th>Data</th><th>Módulo</th><th>Mensagem</th></tr>${e.map(i=>`<tr><td>${dt(i.data)}</td><td>${esc(i.modulo)}</td><td>${esc(i.mensagem)}${i.detalhe?`<details><summary class=mut>detalhe</summary><pre style="white-space:pre-wrap">${esc(i.detalhe)}</pre></details>`:""}</td></tr>`).join("")||"<tr><td colspan=3 class=mut>Nenhum erro 🎉</td></tr>"}</table></div></div>
+ <div class="card"><h2>Pesquisas recentes</h2><div class="tw"><table><tr><th>Início</th><th>Plataforma</th><th>Consulta</th><th>Vistos</th><th>Novos</th><th>Aprovados</th><th>Erro</th></tr>${p.map(i=>`<tr><td>${dt(i.inicio)}</td><td class="${i.plataforma}">${PL[i.plataforma]}</td><td><small>${esc(i.consulta)}</small></td><td>${i.encontrados}</td><td>${i.novos}</td><td>${i.aprovados}</td><td class="bad"><small>${esc(i.erro||"")}</small></td></tr>`).join("")}</table></div></div>`};
+const ini=(location.hash.slice(1).split("?")[0])||"painel";nav();ir(ABAS[ini]?ini:"painel");if(ini!="painel")R.painel();
+setInterval(()=>{if(aba=="painel")R.painel()},15000);
+</script>
+</body>
+</html>

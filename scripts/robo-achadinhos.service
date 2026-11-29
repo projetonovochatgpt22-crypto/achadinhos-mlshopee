@@ -1,0 +1,14 @@
+# Linux sem Docker (systemd): copie para /etc/systemd/system/, ajuste os caminhos e rode
+#   sudo systemctl enable --now robo-achadinhos
+[Unit]
+Description=Robo de Achadinhos
+After=network-online.target
+
+[Service]
+WorkingDirectory=/opt/achadinhos-mlshopee
+ExecStart=/opt/achadinhos-mlshopee/.venv/bin/python run.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

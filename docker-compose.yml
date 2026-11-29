@@ -1,0 +1,10 @@
+# Nuvem / servidor 24h:  docker compose up -d
+# Defina PAINEL_SENHA (obrigatória quando exposto). Dados e .env ficam no volume ./dados
+services:
+  robo:
+    build: .
+    restart: unless-stopped
+    ports: ["8000:8000"]
+    volumes: ["./dados:/app/dados"]
+    environment:
+      - PAINEL_SENHA=${PAINEL_SENHA}

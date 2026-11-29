@@ -1,0 +1,87 @@
+"""Inicia o Robô de Achadinhos (painel + motor) em um único processo.
+
+    python run.py            # painel em http://127.0.0.1:8000
+    python run.py --parar    # encerra o robô que está rodando em segundo plano
+"""
+import logging
+import logging.handlers
+import os
+import signal
+import socket
+import subprocess
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent
+sys.path.insert(0, str(RAIZ))
+from robo import config  # noqa: E402
+
+config.carregar()
+PID = config.DADOS / "robo.pid"
+HOST = os.environ.get("ROBO_HOST", "127.0.0.1")
+PORTA = int(os.environ.get("ROBO_PORTA", "8000"))
+
+
+def vivo(pid: int) -> bool:
+    if os.name == "nt":
+        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True).stdout
+        return str(pid) in out
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
+
+def parar():
+    if not PID.exists():
+        print("Robô não está rodando (sem arquivo de PID).")
+        return
+    pid = int(PID.read_text().strip() or 0)
+    if pid and vivo(pid):
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True)
+        else:
+            os.kill(pid, signal.SIGTERM)
+        print(f"Robô (PID {pid}) encerrado.")
+    PID.unlink(missing_ok=True)
+
+
+def main():
+    if "--parar" in sys.argv:
+        return parar()
+    config.DADOS.mkdir(parents=True, exist_ok=True)
+    if PID.exists():
+        antigo = int(PID.read_text().strip() or 0)
+        if antigo and antigo != os.getpid() and vivo(antigo):
+            print(f"O robô já está rodando (PID {antigo}). Painel: http://{HOST}:{PORTA}")
+            return
+    with socket.socket() as s:
+        if s.connect_ex(("127.0.0.1" if HOST in ("0.0.0.0", "::") else HOST, PORTA)) == 0:
+            print(f"A porta {PORTA} já está em uso. Defina ROBO_PORTA para outra porta.")
+            return
+    if HOST not in ("127.0.0.1", "localhost", "::1") and not config.get("PAINEL_SENHA"):
+        print("Segurança: para expor o painel na rede (ROBO_HOST diferente de 127.0.0.1) defina PAINEL_SENHA no .env.")
+        return
+    PID.write_text(str(os.getpid()))
+    fmt = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
+    arq = logging.handlers.RotatingFileHandler(config.DADOS / "robo.log", maxBytes=2_000_000, backupCount=3, encoding="utf-8")
+    arq.setFormatter(fmt)
+    raiz = logging.getLogger()
+    raiz.setLevel(logging.INFO)
+    raiz.addHandler(arq)
+    if sys.stdout:
+        con = logging.StreamHandler(sys.stdout)
+        con.setFormatter(fmt)
+        raiz.addHandler(con)
+    import uvicorn
+    from robo.web import app
+    print(f"Robô de Achadinhos — painel em http://{'127.0.0.1' if HOST == '0.0.0.0' else HOST}:{PORTA}  (Ctrl+C para encerrar)")
+    try:
+        uvicorn.run(app, host=HOST, port=PORTA, log_level="warning", access_log=False, log_config=None)
+    finally:
+        PID.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    main()
