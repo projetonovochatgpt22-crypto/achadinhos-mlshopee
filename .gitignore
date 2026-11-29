@@ -14,3 +14,6 @@ venv/
 *.sqlite*
 backup*
 *.pid
+# empacotamento (PyInstaller)
+build/
+dist/
