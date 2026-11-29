@@ -61,6 +61,10 @@ As ofertas chegam no seu Telegram com botões:
 - **🛒 Abrir oferta**;
 - **📋 Copiar link**.
 
+## Ver pelo celular
+
+Use `scripts\iniciar-celular.bat` no lugar de `iniciar.bat`. Os detalhes estão em [CELULAR.md](CELULAR.md).
+
 ## Dicas para funcionar o dia todo
 
 - O PC precisa ficar **ligado, com internet e sem suspender**: **Configurações → Sistema → Energia → Suspender: Nunca** (na tomada).

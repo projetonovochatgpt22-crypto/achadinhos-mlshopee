@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ee4d2d">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Robô de Achadinhos</title>
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--tx:#1d2330;--mut:#6b7280;--bd:#e3e6eb;--pri:#ee4d2d;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--ml:#2d3277}
@@ -29,7 +31,12 @@ th{color:var(--mut);font-weight:600}.tw{overflow-x:auto}
 .sw{display:flex;align-items:center;gap:8px;margin:6px 0}.sw input{width:auto}
 img.th{width:44px;height:44px;object-fit:cover;border-radius:6px}
 h2{font-size:16px;margin:0 0 10px}small{color:var(--mut)}
-.hide{display:none}#toast{pointer-events:none;position:fixed;bottom:16px;right:16px;background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:8px;opacity:0;transition:.3s;max-width:90vw}
+.hide{display:none}.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.chips button{white-space:nowrap;border-radius:99px;padding:6px 12px}
+.ach{display:flex;gap:12px;align-items:flex-start}.ach img{width:96px;height:96px;object-fit:cover;border-radius:8px;flex:none;background:var(--bd)}
+.ach .tt{font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:2px 0 4px}
+.preco{font-size:19px;font-weight:700}.off{background:var(--ok);color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
+.acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.acoes .btn,.acoes button{flex:1 1 auto;text-align:center}
+#toast{pointer-events:none;position:fixed;bottom:16px;right:16px;background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:8px;opacity:0;transition:.3s;max-width:90vw}
 </style>
 </head>
 <body>
@@ -38,6 +45,7 @@ h2{font-size:16px;margin:0 0 10px}small{color:var(--mut)}
 <nav id="nav"></nav>
 <main>
 <section id="t-painel"></section>
+<section id="t-achadinhos" class="hide"></section>
 <section id="t-compartilhar" class="hide"></section>
 <section id="t-fila" class="hide"></section>
 <section id="t-produtos" class="hide"></section>
@@ -51,7 +59,7 @@ h2{font-size:16px;margin:0 0 10px}small{color:var(--mut)}
 </main>
 <div id="toast"></div>
 <script>
-const ABAS={painel:"Painel",compartilhar:"📲 Compartilhar",fila:"Fila",produtos:"Produtos",publicacoes:"Publicações",contas:"Contas de Afiliados",canais:"Telegram / WhatsApp",config:"Configurações",comissoes:"Comissões",custos:"Custos",erros:"Erros e Logs"};
+const ABAS={achadinhos:"🛍️ Achadinhos",painel:"Painel",compartilhar:"📲 Compartilhar",fila:"Fila",produtos:"Produtos",publicacoes:"Publicações",contas:"Contas de Afiliados",canais:"Telegram / WhatsApp",config:"Configurações",comissoes:"Comissões",custos:"Custos",erros:"Erros e Logs"};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const brl=v=>v==null?"—":"R$ "+Number(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -66,7 +74,7 @@ function nav(){$("#nav").innerHTML=Object.entries(ABAS).map(([k,v])=>`<button cl
 function ir(k){aba=k;location.hash=k;document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s.id!="t-"+k));nav();R[k]&&R[k]()}
 const comCell=p=>p.comissao_status=="desconhecida"?`<span class="mut">desconhecida</span>`:`${p.comissao_pct??"?"}% · <b>${brl(p.comissao_valor)}</b><br><small>${COM[p.comissao_status]||""}</small>`;
 
-async function ligar(){await post("/api/robo",{robo_ligado:!ST.ligado});toast(ST.ligado?"Robô desligado":"Robô ligado");await R.painel()}
+async function ligar(){ST=await api("/api/status");await post("/api/robo",{robo_ligado:!ST.ligado});toast(ST.ligado?"Robô desligado":"Robô ligado");await R.painel()}
 const R={};
 R.painel=async()=>{
  ST=await api("/api/status");const t=ST.totais;
@@ -87,6 +95,42 @@ R.painel=async()=>{
  <div class="card"><h2>Por plataforma</h2><table><tr><th></th><th>Vistos</th><th>Aprov.</th><th>Desc.</th><th>Posts 24h</th></tr>${Object.entries(ST.plataformas).map(([p,v])=>`<tr><td class="${p}">${PL[p]}</td><td>${v.encontrados}</td><td>${v.aprovados}</td><td>${v.descartados}</td><td>${v.publicados_24h}</td></tr>`).join("")}</table>
  <p><small><span class="shopee">Shopee:</span> ${mot("shopee")}<br><span class="mercadolivre">ML:</span> ${mot("mercadolivre")}</small></p></div></div>`;
 };
+const STATUS_ACH={publicado:["✅ enviado","ok"],na_fila:["⏳ na fila","warn"],aguardando_aprovacao:["🕒 aguardando sua aprovação","warn"],aprovado:["✔ aprovado","ok"],descartado:["✖ descartado","bad"],expirado:["⌛ expirado","mut"]};
+const ACH={filtro:"aprovados",plataforma:"",q:"",offset:0};
+function spark(pr){if(pr.length<2)return"";const v=pr.map(x=>x.preco).reverse(),mn=Math.min(...v),mx=Math.max(...v),w=220,h=40;
+ const pts=v.map((y,i)=>`${(i/(v.length-1)*w).toFixed(1)},${(mx==mn?h/2:h-(y-mn)/(mx-mn)*h).toFixed(1)}`).join(" ");
+ return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none" aria-label="histórico de preço"><polyline fill="none" stroke="currentColor" stroke-width="2" points="${pts}"/></svg><small>mín ${brl(mn)} · máx ${brl(mx)} · ${v.length} registros</small>`}
+function cardAch(i){const st=STATUS_ACH[i.status]||[i.status,"mut"];
+ const temOrig=i.preco_original&&i.desconto_pct>=1&&["plataforma","historico"].includes(i.preco_original_fonte);
+ return `<div class="card"><div class="ach"><img src="${esc(i.imagem)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div style="min-width:0;flex:1">
+ <small><span class="${i.plataforma}">${PL[i.plataforma]}</span> · <span class="${st[1]}">${st[0]}</span> · nota ${i.pontuacao}</small>
+ <div class="tt">${esc(i.titulo)}</div>
+ ${temOrig?`<small><s>${brl(i.preco_original)}</s>${i.preco_original_fonte=="historico"?" (média recente)":""}</small> <span class="off">${Math.round(i.desconto_pct)}% OFF</span><br>`:""}
+ <span class="preco">${brl(i.preco)}</span><br>
+ <small>${i.avaliacao?"⭐ "+i.avaliacao.toFixed(1)+" · ":""}${i.vendas?"📦 "+i.vendas+" vendidos · ":""}${i.loja?"🏪 "+esc(i.loja)+" · ":""}comissão ${i.comissao_status=="desconhecida"?"desconhecida":brl(i.comissao_valor)+" ("+i.comissao_pct+"%)"}</small>
+ ${i.status=="descartado"&&i.motivo?`<br><small class="bad">${esc(i.motivo)}</small>`:""}</div></div>
+ <div class="acoes">${i.link_afiliado?`<a class="btn pri" href="${esc(i.link_afiliado)}" target="_blank" rel="noopener">🛒 Oferta (afiliado)</a>`:(["aprovado","na_fila","publicado","aguardando_aprovacao"].includes(i.status)?`<button onclick="_gerarLink(${i.id},this)">🔗 Gerar link de afiliado</button>`:`<span class="pill mut">sem link de afiliado</span>`)}
+ ${i.link_original?`<a class="btn" href="${esc(i.link_original)}" target="_blank" rel="noopener">Ver na loja</a>`:""}
+ <button onclick="_hist(${i.id},this)">📈 Histórico</button></div><div id="h${i.id}"></div>
+ <small class="mut">visto ${dt(i.primeiro_visto)}${i.ultima_publicacao?` · enviado ${dt(i.ultima_publicacao)}${i.envios>1?` (${i.envios}x)`:""}`:""}${i.compartilhado_em?` · compartilhado ${dt(i.compartilhado_em)}`:""}</small></div>`}
+window._gerarLink=async(id,b)=>{b.disabled=true;b.textContent="validando link…";const r=await post(`/api/produtos/${id}/publicacao`);
+ if(r.ok){b.outerHTML=`<a class="btn pri" href="${esc(r.link)}" target="_blank" rel="noopener">🛒 Oferta (afiliado)</a>`}else{b.disabled=false;b.textContent="🔗 Gerar link de afiliado";toast("Link não validado: "+r.detalhe)}};
+window._hist=async(id,b)=>{const el=$("#h"+id);if(el.innerHTML){el.innerHTML="";return}const d=await api(`/api/produtos/${id}/detalhe`);
+ el.innerHTML=`<div style="margin-top:8px">${spark(d.precos)||'<small class="mut">Ainda sem histórico de preço suficiente.</small>'}
+ ${d.envios.map(e=>`<div><small>📤 ${dt(e.enviado_em)} → ${esc(e.canal||"")} por ${brl(e.preco)}</small></div>`).join("")}
+ ${d.compartilhamentos.map(c=>`<div><small>📲 ${dt(c.data)} · ${esc(c.meio)}</small></div>`).join("")}</div>`};
+R.achadinhos=async(mais)=>{if(!mais)ACH.offset=0;
+ const [st,l]=await Promise.all([api("/api/status"),api(`/api/achadinhos?filtro=${ACH.filtro}&plataforma=${ACH.plataforma}&q=${encodeURIComponent(ACH.q)}&limite=30&offset=${ACH.offset}`)]);
+ const m=st.motor||{},lin=p=>{const e=m[p]||{};return `<span class="${p}">${PL[p]}</span>: ${e.rodando?"pesquisando agora…":(e.ultimo?"última "+dt(e.ultimo)+(e.resultado?` (${e.resultado.encontrados} vistos, ${e.resultado.aprovados} aprovados)`:""):(e.pausa||"aguardando"))}`};
+ const filtros={aprovados:"Aprovados",enviados:"Enviados",fila:"Na fila",descartados:"Descartados",todos:"Todos"};
+ const topo=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${st.ligado?'<span class="ok">● robô ligado</span>':'<span class="bad">● robô desligado</span>'}</b><button class="${st.ligado?"":"pri"}" onclick="ligar().then(()=>R.achadinhos())">${st.ligado?"⏸ Desligar":"▶ Ligar"}</button></div>
+ <small>${lin("shopee")}<br>${lin("mercadolivre")}</small>
+ <div class="chips" style="margin-top:10px">${Object.entries(filtros).map(([k,v])=>`<button class="${k==ACH.filtro?"on":""}" onclick="ACH.filtro='${k}';R.achadinhos()">${v}</button>`).join("")}</div>
+ <div class="row" style="margin-top:6px"><select onchange="ACH.plataforma=this.value;R.achadinhos()">${["","shopee","mercadolivre"].map(x=>`<option value="${x}" ${x==ACH.plataforma?"selected":""}>${PL[x]||"Todas as lojas"}</option>`).join("")}</select>
+ <input type="search" placeholder="🔎 buscar produto" value="${esc(ACH.q)}" onchange="ACH.q=this.value;R.achadinhos()"></div></div>`;
+ const cards=l.map(cardAch).join("");
+ if(mais){$("#maisAch").outerHTML=cards+(l.length==30?'<button id="maisAch" style="width:100%" onclick="ACH.offset+=30;R.achadinhos(true)">Carregar mais</button>':"");return}
+ $("#t-achadinhos").innerHTML=topo+(cards||`<div class="card mut">Nenhum produto neste filtro ainda. ${st.ligado?"O robô está pesquisando; volte em alguns minutos.":"Ligue o robô (e configure as contas) para começar a encontrar ofertas reais."}</div>`)+(l.length==30?'<button id="maisAch" style="width:100%" onclick="ACH.offset+=30;R.achadinhos(true)">Carregar mais</button>':"")};
 R.compartilhar=async()=>{const l=await api("/api/compartilhar");
  window._pub=async id=>{const b=$("#pb"+id);b.innerHTML="gerando link…";const r=await post(`/api/produtos/${id}/publicacao`);
   if(!r.ok){b.innerHTML=`<span class="bad">${esc(r.detalhe)}</span>`;return}window["_t"+id]=r;
@@ -191,7 +235,7 @@ R.custos=async()=>{const l=await api("/api/custos");
 R.erros=async()=>{const [e,p]=await Promise.all([api("/api/erros"),api("/api/pesquisas")]);
  $("#t-erros").innerHTML=`<div class="card"><h2>Erros</h2><div class="tw"><table><tr><th>Data</th><th>Módulo</th><th>Mensagem</th></tr>${e.map(i=>`<tr><td>${dt(i.data)}</td><td>${esc(i.modulo)}</td><td>${esc(i.mensagem)}${i.detalhe?`<details><summary class=mut>detalhe</summary><pre style="white-space:pre-wrap">${esc(i.detalhe)}</pre></details>`:""}</td></tr>`).join("")||"<tr><td colspan=3 class=mut>Nenhum erro 🎉</td></tr>"}</table></div></div>
  <div class="card"><h2>Pesquisas recentes</h2><div class="tw"><table><tr><th>Início</th><th>Plataforma</th><th>Consulta</th><th>Vistos</th><th>Novos</th><th>Aprovados</th><th>Erro</th></tr>${p.map(i=>`<tr><td>${dt(i.inicio)}</td><td class="${i.plataforma}">${PL[i.plataforma]}</td><td><small>${esc(i.consulta)}</small></td><td>${i.encontrados}</td><td>${i.novos}</td><td>${i.aprovados}</td><td class="bad"><small>${esc(i.erro||"")}</small></td></tr>`).join("")}</table></div></div>`};
-const ini=(location.hash.slice(1).split("?")[0])||"painel";nav();ir(ABAS[ini]?ini:"painel");if(ini!="painel")R.painel();
+const ini=(location.hash.slice(1).split("?")[0])||(innerWidth<700?"achadinhos":"painel");nav();ir(ABAS[ini]?ini:"painel");if(ini!="painel")R.painel();
 setInterval(()=>{if(aba=="painel")R.painel()},15000);
 </script>
 </body>

@@ -34,6 +34,17 @@ def vivo(pid: int) -> bool:
         return False
 
 
+def ip_local() -> str | None:
+    """IP do PC na rede local (não envia nada: só consulta a rota de saída)."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("10.255.255.255", 1))
+            ip = s.getsockname()[0]
+            return None if ip.startswith("127.") else ip
+    except OSError:
+        return None
+
+
 def parar():
     if not PID.exists():
         print("Robô não está rodando (sem arquivo de PID).")
@@ -82,6 +93,10 @@ def main():
     import uvicorn
     from robo.web import app
     print(f"Robô de Achadinhos — painel em http://{'127.0.0.1' if HOST == '0.0.0.0' else HOST}:{PORTA}  (Ctrl+C para encerrar)")
+    if HOST in ("0.0.0.0", "::"):
+        ip = ip_local()
+        if ip:
+            print(f"No celular (mesmo Wi-Fi): http://{ip}:{PORTA}   | usuário: qualquer | senha: a do painel")
     try:
         uvicorn.run(app, host=HOST, port=PORTA, log_level="warning", access_log=False, log_config=None)
     finally:
