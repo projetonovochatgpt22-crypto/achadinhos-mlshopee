@@ -310,6 +310,51 @@ def produtos(status: str = "", plataforma: str = "", q: str = "", limite: int = 
     return db.query(sql, p)
 
 
+# ---------------- Achadinhos (visão para celular; somente leitura, mesmas regras do motor) ----------------
+FILTROS_ACHADINHOS = {
+    "aprovados": "p.status IN ('aprovado','na_fila','aguardando_aprovacao','publicado')",
+    "enviados": "p.ultima_publicacao IS NOT NULL",
+    "fila": "p.status IN ('na_fila','aguardando_aprovacao')",
+    "descartados": "p.status = 'descartado'",
+    "todos": "1=1",
+}
+
+
+@app.get("/api/achadinhos")
+def achadinhos(filtro: str = "aprovados", plataforma: str = "", q: str = "", limite: int = 30, offset: int = 0):
+    """Produtos reais já analisados pelo motor. O link exibido como 'oferta' é SEMPRE o de afiliado
+    validado; sem ele o card mostra 'aguardando link' (nada é enviado ao Telegram sem link validado)."""
+    sql = f"""SELECT p.id, p.plataforma, p.titulo, p.imagem, p.loja, p.preco, p.preco_original, p.preco_original_fonte,
+              p.desconto_pct, p.comissao_pct, p.comissao_valor, p.comissao_status, p.vendas, p.avaliacao,
+              p.pontuacao, p.status, p.motivo, p.link_original, p.primeiro_visto, p.ultimo_visto, p.ultima_publicacao,
+              (SELECT link FROM links_afiliado l WHERE l.produto_id=p.id AND l.validado=1 ORDER BY l.criado_em DESC LIMIT 1) AS link_afiliado,
+              (SELECT COUNT(*) FROM publicacoes pu WHERE pu.produto_id=p.id) AS envios,
+              (SELECT MAX(data) FROM compartilhamentos c WHERE c.produto_id=p.id) AS compartilhado_em
+              FROM produtos p WHERE {FILTROS_ACHADINHOS.get(filtro, FILTROS_ACHADINHOS['aprovados'])}"""
+    params: list = []
+    if plataforma:
+        sql += " AND p.plataforma=?"; params.append(plataforma)
+    if q:
+        sql += " AND p.titulo LIKE ?"; params.append(f"%{q}%")
+    ordem = "p.ultima_publicacao DESC" if filtro == "enviados" else "p.ultimo_visto DESC, p.pontuacao DESC"
+    sql += f" ORDER BY {ordem} LIMIT ? OFFSET ?"
+    params += [min(max(limite, 1), 100), max(offset, 0)]
+    return db.query(sql, params)
+
+
+@app.get("/api/produtos/{pid}/detalhe")
+def detalhe(pid: int):
+    """Histórico do produto: preços observados, envios ao Telegram e compartilhamentos."""
+    if not db.one("SELECT id FROM produtos WHERE id=?", (pid,)):
+        raise HTTPException(404)
+    return {
+        "precos": db.query("SELECT preco, data FROM historico_precos WHERE produto_id=? ORDER BY data DESC LIMIT 60", (pid,)),
+        "envios": db.query("""SELECT pu.enviado_em, pu.preco, c.nome AS canal FROM publicacoes pu
+                              LEFT JOIN canais c ON c.id=pu.canal_id WHERE pu.produto_id=? ORDER BY pu.enviado_em DESC""", (pid,)),
+        "compartilhamentos": db.query("SELECT meio, data FROM compartilhamentos WHERE produto_id=? ORDER BY data DESC", (pid,)),
+    }
+
+
 @app.get("/api/produtos/{pid}/historico")
 def historico(pid: int):
     return db.query("SELECT preco, preco_original, data FROM historico_precos WHERE produto_id=? ORDER BY data", (pid,))
