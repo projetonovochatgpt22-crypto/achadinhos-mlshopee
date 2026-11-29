@@ -42,12 +42,12 @@ def desconto_real(produto_id, preco, preco_orig_declarado):
     return max(min(declarado, real) if declarado else real, 0.0), ref, suspeita, motivo
 
 
-def pontuar(p: dict, minimo_historico=None, sem_comissao=False) -> float:
+def pontuar(p: dict, minimo_historico=None) -> float:
     desc = p.get("desconto_efetivo", p.get("desconto_pct") or 0) or 0
     s = min(desc, 70) / 70 * 25
-    v = None if sem_comissao else p.get("comissao_valor")
+    v = p.get("comissao_valor")
     s += 25 * min(1.0, math.log1p(v) / math.log1p(50)) if v is not None else 8
-    pct = None if sem_comissao else p.get("comissao_pct")
+    pct = p.get("comissao_pct")
     s += min(pct, 20) / 20 * 10 if pct is not None else 3
     vendas = p.get("vendas")
     s += math.log10(vendas + 1) / 4 * 15 if vendas else (5 if vendas is None else 0)
@@ -86,9 +86,7 @@ def avaliar(p: dict, aj: dict) -> tuple[bool, str | None]:
         return False, f"avaliação {p['avaliacao']:.1f} abaixo do mínimo"
     if (p.get("desconto_efetivo") or 0) < aj["desconto_min_pct"]:
         return False, "desconto insuficiente"
-    if aj.get("modo_vitrine"):
-        pass  # vitrine: comissão não é critério (não há link de afiliado)
-    elif p.get("comissao_status") == "desconhecida":
+    if p.get("comissao_status") == "desconhecida":
         if aj["comissao_desconhecida"] == "bloquear":
             return False, "comissão desconhecida"
     else:
@@ -118,7 +116,7 @@ def registrar(oferta: dict, aj: dict | None = None) -> dict:
         oferta["preco_original_fonte"] = "historico"
         oferta["desconto_pct"] = round(efetivo, 1)
     min_hist = db.scalar("SELECT MIN(preco) FROM historico_precos WHERE produto_id=?", (pid,), None) if pid else None
-    oferta["pontuacao"] = pontuar(oferta, min_hist, sem_comissao=aj.get("modo_vitrine", False))
+    oferta["pontuacao"] = pontuar(oferta, min_hist)
     ok, motivo = avaliar(oferta, aj)
 
     status = "aprovado" if ok else "descartado"
@@ -137,7 +135,7 @@ def registrar(oferta: dict, aj: dict | None = None) -> dict:
         if dup and ch:
             status, motivo = "descartado", "produto equivalente já na fila/publicado"
 
-    extra = {k: oferta.get(k) for k in ("preco_max", "offer_link", "shop_id", "desconto_efetivo", "condicao", "descricao", "seller_id") if oferta.get(k) is not None}
+    extra = {k: oferta.get(k) for k in ("preco_max", "offer_link", "shop_id", "desconto_efetivo", "condicao", "descricao") if oferta.get(k) is not None}
     if atual and atual.get("extra"):  # preserva dados já obtidos (ex.: descrição) entre pesquisas
         extra = {**json.loads(atual["extra"]), **extra}
     vals = {k: oferta.get(k) for k in CAMPOS}

@@ -9,39 +9,6 @@ class LinkErro(Exception):
     pass
 
 
-PARAMS_AFILIADO = ("matt_word", "matt_tool", "tracking_id", "utm_source", "utm_medium", "utm_campaign",
-                   "af_siteid", "pid", "mmp_pid", "smtt", "aff_id", "affiliate", "sub_id")
-DOMINIOS = {"shopee": ("shopee.com.br",), "mercadolivre": ("mercadolivre.com.br", "mercadolibre.com")}
-
-
-def link_original(prod: dict) -> str | None:
-    """MODO VITRINE: link original da página do produto, sem nenhum parâmetro de afiliado/rastreio.
-    Nunca usa offerLink (Shopee) nem etiqueta do ML. Retorna None se não houver link confiável."""
-    from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
-    url = (prod.get("link_original") or "").strip()
-    try:
-        u = urlparse(url)
-    except ValueError:
-        return None
-    host = (u.hostname or "").lower()
-    doms = DOMINIOS.get(prod.get("plataforma"), ())
-    if u.scheme != "https" or not any(host == d or host.endswith("." + d) for d in doms):
-        return None
-    if host.startswith("s.") or "/sec/" in u.path:  # encurtadores de afiliado
-        return None
-    qs = [(k, v) for k, v in parse_qsl(u.query) if k.lower() not in PARAMS_AFILIADO]
-    if prod.get("plataforma") == "shopee":
-        qs = []  # a URL do produto Shopee não precisa de parâmetros
-    return urlunparse(u._replace(query=urlencode(qs), fragment=""))
-
-
-async def para_envio(prod: dict, canal: dict | None) -> str | None:
-    """Link que vai na mensagem: original (vitrine) ou de afiliado validado (modo normal)."""
-    if ajustes.get("modo_vitrine"):
-        return link_original(prod)
-    return await obter(prod, canal)
-
-
 async def obter(prod: dict, canal: dict | None) -> str:
     """Retorna link de afiliado individual e validado. Levanta LinkErro se não for possível confirmar —
     nesse caso a publicação é bloqueada."""

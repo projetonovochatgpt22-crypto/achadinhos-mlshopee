@@ -75,59 +75,6 @@ def gerar(p: dict, link: str, semente=None, limite=1024, com_descricao=True) -> 
     return texto
 
 
-def _precos(p: dict) -> list[str]:
-    """Preço atual; preço anterior e % OFF só quando verificáveis (plataforma ou histórico próprio)."""
-    linhas = []
-    preco, orig = p.get("preco"), p.get("preco_original")
-    desc = p.get("desconto_pct") or 0
-    fonte = p.get("preco_original_fonte")
-    variacao = (p.get("preco_max") or 0) > (preco or 0) * 1.01
-    verificavel = bool(orig and desc >= 1 and fonte in ("plataforma", "historico"))
-    if verificavel:
-        linhas.append(f"💰 {'De' if fonte == 'plataforma' else 'Preço médio recente'}: <s>{brl(orig)}</s>")
-    linhas.append(f"🔥 {'A partir de' if variacao else 'Por'}: <b>{brl(preco)}</b>")
-    if verificavel:
-        linhas.append(f"📉 <b>{desc:.0f}% OFF</b>")
-    return linhas
-
-
-def gerar_vitrine(p: dict, link: str | None = None, semente=None, limite=1024) -> str:
-    """MODO VITRINE: achadinho para o seu Telegram privado, sem link de afiliado.
-    Só dados vindos das APIs; campos ausentes são omitidos (nada é inventado)."""
-    rnd = random.Random(semente if semente is not None else p.get("id"))
-    titulo = html.escape((p.get("titulo") or "").strip())
-    if len(titulo) > 140:
-        titulo = titulo[:137].rsplit(" ", 1)[0] + "…"
-    linhas = [f"<b>{rnd.choice(ABERTURAS)}</b>", "", f"{emoji(p.get('titulo'))} <b>{titulo}</b>", ""]
-    linhas += _precos(p)
-    if p.get("frete_gratis"):
-        linhas.append("🚚 Frete grátis")
-    if p.get("avaliacao"):
-        n = p.get("num_avaliacoes")
-        linhas.append(f"⭐ {p['avaliacao']:.1f}" + (f" ({n} avaliações)" if n else ""))
-    if p.get("vendas"):
-        linhas.append(f"📦 {p['vendas']} vendidos")
-    if p.get("loja"):
-        oficial = " (loja oficial)" if p.get("reputacao_vendedor") == "loja_oficial" else ""
-        linhas.append(f"🏪 Loja: {html.escape(str(p['loja']))}{oficial}")
-    linhas.append(f"🛍️ Plataforma: {PLATAFORMA.get(p.get('plataforma'), p.get('plataforma') or '')}")
-    if link:
-        linhas += ["", f"🔗 {html.escape(link)}"]
-    linhas += ["", "<i>Preço e disponibilidade sujeitos a alterações.</i>"]
-    texto = "\n".join(linhas)
-    if len(texto) > limite:
-        texto = texto.replace(f"<b>{titulo}</b>", f"<b>{titulo[:60]}…</b>")
-    return texto
-
-
-def botoes_vitrine(p: dict, link: str | None) -> list:
-    """Botões da vitrine: compartilhar manualmente no WhatsApp (você escolhe o destino) e ver produto."""
-    linhas = [[{"text": "📲 Compartilhar no WhatsApp", "url": url_whatsapp(texto_simples(gerar_vitrine(p, link)))}]]
-    if link:
-        linhas.append([{"text": "🛒 Ver produto", "url": link}, {"text": "📋 Copiar link", "copy_text": {"text": link[:256]}}])
-    return linhas
-
-
 def whatsapp(p: dict, link: str, semente=None) -> str:
     """Texto pronto para colar no WhatsApp (formatação *negrito* ~riscado~ _itálico_)."""
     return texto_simples(gerar(p, link, semente, limite=4000))

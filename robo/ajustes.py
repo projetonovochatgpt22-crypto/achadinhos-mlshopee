@@ -7,10 +7,6 @@ PADRAO = {
     # para você compartilhar manualmente no WhatsApp. Nunca publica direto em grupos.
     # Desligue para voltar ao modo de publicação em grupos/canais (funcionalidade original).
     "modo_assistente": True,
-    # MODO VITRINE (temporário): envia achadinhos ao seu Telegram privado SEM link de afiliado.
-    # Usa só o link original do produto (ou nenhum). Ignora comissão nos filtros/pontuação.
-    # A estrutura de afiliados continua intacta: desligue este modo para voltar a monetizar.
-    "modo_vitrine": True,
     "categorias_ativas": [],          # vazio = todas (ver motor.TERMOS)
     "max_ofertas_dia": 0,             # por canal; 0 = sem limite
     "incluir_descricao": True,

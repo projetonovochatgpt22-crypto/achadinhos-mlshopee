@@ -40,7 +40,7 @@ CATEGORIAS_ML = {
 def canal_permitido(canal: dict, aj: dict) -> tuple[bool, str | None]:
     """No modo assistente só o chat PRIVADO do Telegram recebe envios (IDs positivos = usuários).
     Grupos/canais (IDs negativos ou @nome) e a API paga do WhatsApp ficam bloqueados."""
-    if not (aj.get("modo_assistente") or aj.get("modo_vitrine")):
+    if not aj.get("modo_assistente"):
         return True, None
     if canal["tipo"] != "telegram":
         return False, "modo assistente: envio automático ao WhatsApp desativado (use a aba Compartilhar)"
@@ -135,8 +135,7 @@ class Motor:
                     for o in ofertas:
                         enc += 1
                         r = analise.registrar(o, aj)
-                        quase = (r["motivo"] or "").startswith("pontuação")  # reprovado só pela nota
-                        if (r["aprovado"] or quase) and plataforma == "mercadolivre" and o.get("avaliacao") is None:
+                        if r["aprovado"] and plataforma == "mercadolivre" and o.get("avaliacao") is None:
                             await ml.enriquecer(o)
                             r = analise.registrar(o, aj)
                         nov += r["novo"]
@@ -201,8 +200,6 @@ class Motor:
     # ---------------- fila ----------------
     @staticmethod
     def prioridade(p: dict) -> float:
-        if ajustes.get("modo_vitrine"):  # sem afiliado, comissão não pesa na fila
-            return round(p.get("pontuacao") or 0, 2)
         return round((p.get("pontuacao") or 0) + min(p.get("comissao_valor") or 0, 50) * 0.6, 2)
 
     def enfileirar(self, produto_id: int, aj=None, forcar=False):
@@ -279,16 +276,6 @@ class Motor:
         extra["descricao"] = p["descricao"]
         db.execute("UPDATE produtos SET extra=? WHERE id=?", (json.dumps(extra, ensure_ascii=False), p["id"]))
 
-    @staticmethod
-    async def completar_loja(p: dict):
-        """ML: a busca pode não trazer o nome da loja; consulta o apelido público do vendedor (1 chamada)."""
-        if p.get("loja") or p["plataforma"] != "mercadolivre" or not p.get("seller_id"):
-            return
-        nome = await ml.nome_loja(p["seller_id"])
-        if nome:
-            p["loja"] = nome
-            db.execute("UPDATE produtos SET loja=? WHERE id=?", (nome, p["id"]))
-
     async def publicar_item(self, item: dict, canal: dict) -> bool:
         p = db.one("SELECT * FROM produtos WHERE id=?", (item["produto_id"],))
         if not p:
@@ -303,7 +290,7 @@ class Motor:
             return False
         p.update(json.loads(p.get("extra") or "{}"))
         try:
-            link = await links.para_envio(p, canal)
+            link = await links.obter(p, canal)
         except links.LinkErro as e:
             db.execute("UPDATE fila SET status='bloqueado', erro=? WHERE id=?", (str(e), item["id"]))
             db.execute("UPDATE produtos SET link_status='nao_confirmado', motivo=? WHERE id=?", (str(e), p["id"]))
@@ -313,18 +300,12 @@ class Motor:
         if not permitido:  # dupla checagem: nada vai para grupo no modo assistente
             db.execute("UPDATE fila SET status='cancelado', erro=? WHERE id=?", (motivo, item["id"]))
             return False
-        vitrine = ajustes.get("modo_vitrine")
-        if vitrine:
-            await self.completar_loja(p)
-            msg = mensagens.gerar_vitrine(p, link, semente=p["id"] * 31 + canal["id"])
-            botoes = mensagens.botoes_vitrine(p, link)
-        else:
-            await self.completar_descricao(p)
-            msg = mensagens.gerar(p, link, semente=p["id"] * 31 + canal["id"])
-            botoes = mensagens.botoes(p, link)
+        await self.completar_descricao(p)
+        msg = mensagens.gerar(p, link, semente=p["id"] * 31 + canal["id"])
         try:
             if canal["tipo"] == "telegram":
-                id_ext = await telegram.enviar(canal["destino"], msg, p.get("imagem"), botoes=botoes)
+                id_ext = await telegram.enviar(canal["destino"], msg, p.get("imagem"),
+                                               botoes=mensagens.botoes(p, link))
             else:
                 id_ext = await whatsapp.enviar(canal["destino"], p["titulo"], mensagens.brl(p["preco"]), link, p.get("imagem"))
         except CanalErro as e:

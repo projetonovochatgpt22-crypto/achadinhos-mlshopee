@@ -1,16 +1,9 @@
-import pytest
 import asyncio
 import hashlib
 import json
 
 from robo import ajustes, analise, db, links, mensagens
 from robo.fontes import mercadolivre as ml, shopee
-
-
-@pytest.fixture(autouse=True)
-def _modo_afiliado(banco):
-    """Estes testes cobrem o modo AFILIADO (estrutura preservada); o modo vitrine tem testes próprios."""
-    ajustes.salvar({"modo_vitrine": False})
 
 
 def oferta(**kw):

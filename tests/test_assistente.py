@@ -11,12 +11,6 @@ from robo.fontes import mercadolivre as ml, shopee
 from tests.test_robo import oferta
 
 
-@pytest.fixture(autouse=True)
-def _modo_afiliado(banco):
-    """Estes testes cobrem o modo AFILIADO (estrutura preservada); o modo vitrine tem testes próprios."""
-    ajustes.salvar({"modo_vitrine": False})
-
-
 def canal(destino, tipo="telegram"):
     db.execute("INSERT INTO canais(tipo,nome,destino) VALUES(?,?,?)", (tipo, "c", destino))
     return db.one("SELECT * FROM canais ORDER BY id DESC LIMIT 1")
