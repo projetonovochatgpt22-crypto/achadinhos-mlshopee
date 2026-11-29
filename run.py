@@ -45,6 +45,21 @@ def ip_local() -> str | None:
         return None
 
 
+def abrir_navegador(url: str):
+    """Executável: abre o painel no navegador assim que o servidor responder."""
+    import threading
+    import webbrowser
+
+    def esperar():
+        for _ in range(60):
+            with socket.socket() as s:
+                if s.connect_ex(("127.0.0.1", PORTA)) == 0:
+                    webbrowser.open(url)
+                    return
+            threading.Event().wait(0.5)
+    threading.Thread(target=esperar, daemon=True).start()
+
+
 def parar():
     if not PID.exists():
         print("Robô não está rodando (sem arquivo de PID).")
@@ -67,6 +82,9 @@ def main():
         antigo = int(PID.read_text().strip() or 0)
         if antigo and antigo != os.getpid() and vivo(antigo):
             print(f"O robô já está rodando (PID {antigo}). Painel: http://{HOST}:{PORTA}")
+            if getattr(sys, "frozen", False):
+                import webbrowser
+                webbrowser.open(f"http://127.0.0.1:{PORTA}")
             return
     with socket.socket() as s:
         if s.connect_ex(("127.0.0.1" if HOST in ("0.0.0.0", "::") else HOST, PORTA)) == 0:
@@ -92,6 +110,8 @@ def main():
         raiz.addHandler(con)
     import uvicorn
     from robo.web import app
+    if getattr(sys, "frozen", False) and "--sem-navegador" not in sys.argv:
+        abrir_navegador(f"http://127.0.0.1:{PORTA}")
     print(f"Robô de Achadinhos — painel em http://{'127.0.0.1' if HOST == '0.0.0.0' else HOST}:{PORTA}  (Ctrl+C para encerrar)")
     if HOST in ("0.0.0.0", "::"):
         ip = ip_local()

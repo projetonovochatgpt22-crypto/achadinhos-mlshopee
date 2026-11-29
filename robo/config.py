@@ -4,10 +4,12 @@ Segredos ficam SOMENTE no .env (ou nas variáveis de ambiente do servidor).
 O painel pode gravar no .env, mas nunca devolve o valor completo de um segredo.
 """
 import os
+import sys
 import threading
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
+# No executável (.exe), dados e .env ficam ao lado do arquivo .exe (e não na pasta temporária do pacote).
+RAIZ = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
 ENV_PATH = Path(os.environ.get("ROBO_ENV_FILE", RAIZ / ".env"))
 DADOS = Path(os.environ.get("ROBO_DADOS", RAIZ / "dados"))
 DB_PATH = Path(os.environ.get("ROBO_DB", DADOS / "robo.db"))

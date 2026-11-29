@@ -31,6 +31,8 @@ O robô funciona como seu **assistente de garimpo**. Ele pesquisa, analisa e ger
 
 ## 1. Instalação (no seu computador)
 
+> **Windows (mais fácil):** baixe **RoboAchadinhos.exe** em [Releases](https://github.com/projetonovochatgpt22-crypto/achadinhos-mlshopee/releases/latest) e dê dois cliques.
+>
 > **Windows:** siga o guia simples em **[docs/WINDOWS.md](docs/WINDOWS.md)**. Ele cobre instalação, Telegram, Shopee e Mercado Livre, passo a passo.
 >
 > **Celular Android:** o mesmo robô pode ser aberto no navegador do celular, com a aba 🛍️ Achadinhos. Veja **[docs/CELULAR.md](docs/CELULAR.md)**.

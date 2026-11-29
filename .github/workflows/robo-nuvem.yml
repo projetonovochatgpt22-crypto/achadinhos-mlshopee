@@ -35,17 +35,30 @@ jobs:
       ROBO_ENV_FILE: /dev/null
       CHAVE_ESTADO: ${{ secrets.ESTADO_CHAVE || secrets.TELEGRAM_BOT_TOKEN }}
     steps:
+      # Sem o token do Telegram cadastrado, a rodada é pulada (sem erro e sem e-mails de falha).
+      - name: Verificar configuração
+        id: cfg
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else
+            echo "ok=false" >> "$GITHUB_OUTPUT"; echo "::notice::Robô na nuvem aguardando configuração (veja docs/NUVEM.md)."; fi
+
       - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ok == 'true'
 
       - uses: actions/setup-python@v5
+        if: steps.cfg.outputs.ok == 'true'
         with:
           python-version: "3.12"
           cache: pip
 
       - run: pip install -r requirements.txt
+        if: steps.cfg.outputs.ok == 'true'
 
       # Estado (banco SQLite com histórico, fila e tokens do ML) fica no cache do Actions, CRIPTOGRAFADO.
       - name: Restaurar estado
+        if: steps.cfg.outputs.ok == 'true'
         uses: actions/cache/restore@v4
         with:
           path: estado.enc
@@ -53,6 +66,7 @@ jobs:
           restore-keys: estado-
 
       - name: Abrir estado
+        if: steps.cfg.outputs.ok == 'true'
         run: |
           mkdir -p dados
           if [ -f estado.enc ] && [ -n "$CHAVE_ESTADO" ]; then
@@ -61,6 +75,7 @@ jobs:
           fi
 
       - name: Rodada do robô
+        if: steps.cfg.outputs.ok == 'true'
         env:
           ML_CODE: ${{ github.event.inputs.ml_code }}
           SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
@@ -78,20 +93,20 @@ jobs:
           python -m robo.ciclo --saida site --ajustes config/ajustes.json
 
       - name: Guardar estado
-        if: always()
+        if: always() && steps.cfg.outputs.ok == 'true'
         run: |
           if [ -n "$CHAVE_ESTADO" ] && [ -d dados ]; then
             tar cz dados | openssl enc -aes-256-cbc -pbkdf2 -pass env:CHAVE_ESTADO -out estado.enc
           fi
 
       - uses: actions/cache/save@v4
-        if: always() && hashFiles('estado.enc') != ''
+        if: always() && steps.cfg.outputs.ok == 'true' && hashFiles('estado.enc') != ''
         with:
           path: estado.enc
           key: estado-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Montar página
-        if: always()
+        if: always() && steps.cfg.outputs.ok == 'true'
         run: |
           mkdir -p site
           cp pagina/index.html site/index.html
@@ -99,10 +114,11 @@ jobs:
           touch site/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3
-        if: always()
+        if: always() && steps.cfg.outputs.ok == 'true'
         with:
           path: site
 
       - id: deploy
-        if: always()
+        if: always() && steps.cfg.outputs.ok == 'true'
+        continue-on-error: true  # se o Pages ainda não foi ativado, não marca a rodada como falha
         uses: actions/deploy-pages@v4

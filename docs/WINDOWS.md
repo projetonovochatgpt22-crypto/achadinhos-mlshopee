@@ -2,6 +2,16 @@
 
 Tudo aqui é gratuito. Não é preciso cartão nem plano pago.
 
+## Jeito mais fácil: baixar o programa pronto (.exe)
+
+1. Abra <https://github.com/projetonovochatgpt22-crypto/achadinhos-mlshopee/releases/latest> e baixe **RoboAchadinhos.exe**.
+2. Crie uma pasta só para ele (ex.: `Documentos\RoboAchadinhos`), coloque o arquivo lá e dê **dois cliques**.
+3. Se aparecer "O Windows protegeu o computador", clique em **Mais informações** e depois em **Executar assim mesmo**. O aviso aparece porque o programa não tem assinatura digital paga.
+4. O painel abre sozinho no navegador. Deixe a janela preta aberta enquanto usa e feche-a para encerrar.
+
+Não é preciso instalar Python nem rodar comandos. O histórico e as configurações ficam na pasta `dados` e no arquivo `.env`, criados ao lado do `.exe`.
+Depois disso, siga a partir do passo 3 abaixo (conectar Telegram, Shopee e Mercado Livre).
+
 ## 1. Instalar (uma vez só)
 
 1. Instale o **Python 3.10 ou mais novo** em <https://www.python.org/downloads/>. Na primeira tela do instalador, marque **"Add python.exe to PATH"**.
