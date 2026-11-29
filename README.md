@@ -4,6 +4,31 @@ Garimpa ofertas sozinho, confere se o desconto é real, calcula a comissão, dá
 
 **Não usa IA em execução.** Pesquisa, filtros, cálculos, duplicidade, fila e publicação são feitos por código comum e APIs oficiais. O custo com IA é **R$ 0**.
 
+## Modo assistente pessoal (padrão)
+
+O robô funciona como seu **assistente de garimpo**. Ele pesquisa, analisa e gera a publicação completa: foto, título, descrição (quando a plataforma fornece), preço e link de afiliado validado. Depois, envia **só para o seu Telegram privado**. Custo: R$ 0.
+
+- **No Telegram**, cada oferta chega com três botões:
+  - **📲 Compartilhar no WhatsApp**: link oficial `wa.me`. O WhatsApp abre e **você escolhe o grupo ou contato**.
+  - **🛒 Abrir oferta**.
+  - **📋 Copiar link**.
+- **No painel**, a aba **📲 Compartilhar** gera a publicação de qualquer oferta qualificada, com os botões:
+  - **Copiar texto**;
+  - **WhatsApp**;
+  - **Compartilhar com foto**: menu de compartilhamento do próprio celular, com imagem e texto;
+  - **Baixar imagem**.
+
+  Cada compartilhamento fica registrado no histórico.
+- **Nunca publica em grupos:** no modo assistente, grupos e canais do Telegram e a API paga do WhatsApp ficam bloqueados (só chat privado, com ID numérico positivo). Não há automação não oficial do WhatsApp.
+- **Configure o chat privado:** crie o bot no @BotFather, envie `/start` para ele e, no painel, vá em **Telegram / WhatsApp → 🔎 Detectar meu chat privado → Usar este chat**.
+- **Em Configurações:**
+  - categorias pesquisadas;
+  - máximo de ofertas por dia;
+  - preço mínimo e máximo;
+  - frequência;
+  - descrição sim ou não.
+- O modo original, com publicação automática em grupos, continua disponível. Desmarque **Modo assistente pessoal** no Painel para usá-lo.
+
 ## 1. Instalação (no seu computador)
 
 Requisito: **Python 3.10+** ([python.org](https://www.python.org/downloads/); no Windows, marque *Add to PATH*).

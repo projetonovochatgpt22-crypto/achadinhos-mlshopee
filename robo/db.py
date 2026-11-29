@@ -76,6 +76,10 @@ CREATE TABLE IF NOT EXISTS erros (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   data INTEGER, modulo TEXT, mensagem TEXT, detalhe TEXT
 );
+CREATE TABLE IF NOT EXISTS compartilhamentos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  produto_id INTEGER, meio TEXT, link TEXT, data INTEGER
+);
 CREATE TABLE IF NOT EXISTS kv (chave TEXT PRIMARY KEY, valor TEXT);
 """
 

@@ -1,5 +1,6 @@
 """Painel administrativo (FastAPI + página única). Também hospeda o motor no mesmo processo."""
 import base64
+import json
 import logging
 import secrets
 import time
@@ -9,7 +10,7 @@ from pathlib import Path
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
-from . import ajustes, config, db, http, links
+from . import ajustes, config, db, http, links, mensagens
 from .canais import telegram, whatsapp
 from .fontes import mercadolivre as ml, shopee
 from .motor import motor
@@ -122,7 +123,7 @@ def status():
         }
     aj = ajustes.todos()
     return {
-        "ligado": aj["robo_ligado"], "modo": aj["modo"],
+        "ligado": aj["robo_ligado"], "modo": aj["modo"], "modo_assistente": aj["modo_assistente"],
         "shopee_ativo": aj["shopee_ativo"], "ml_ativo": aj["ml_ativo"],
         "conexoes": {"shopee": shopee.configurado(), "mercadolivre": ml.configurado() and ml.conectado(),
                      "ml_link": bool(config.get("ML_AFILIADO_MATT_WORD") and aj["ml_link_confirmado"]),
@@ -146,7 +147,7 @@ def status():
 
 @app.post("/api/robo")
 async def robo(d: dict = Body(...)):
-    novos = {k: d[k] for k in ("robo_ligado", "shopee_ativo", "ml_ativo", "modo") if k in d}
+    novos = {k: d[k] for k in ("robo_ligado", "shopee_ativo", "ml_ativo", "modo", "modo_assistente") if k in d}
     aj = ajustes.salvar(novos)
     for ev in motor.acordar.values():
         ev.set()
@@ -170,6 +171,12 @@ def get_ajustes():
 @app.post("/api/ajustes")
 def post_ajustes(d: dict = Body(...)):
     return ajustes.salvar(d)
+
+
+@app.get("/api/categorias")
+def categorias():
+    from .motor import TERMOS
+    return list(TERMOS)
 
 
 @app.get("/api/credenciais")
@@ -386,6 +393,72 @@ async def sincronizar():
         return {"ok": True, "registros": await shopee.sincronizar_conversoes()}
     except Exception as e:
         return {"ok": False, "detalhe": str(e)[:400]}
+
+
+# ---------------- modo assistente: compartilhamento manual (WhatsApp oficial wa.me / Web Share) ----------------
+@app.get("/api/compartilhar")
+def compartilhar(limite: int = 60):
+    """Ofertas qualificadas recentes, as já enviadas ao Telegram primeiro, com histórico de compartilhamento."""
+    return db.query("""SELECT p.id, p.plataforma, p.titulo, p.imagem, p.preco, p.preco_original, p.desconto_pct,
+                       p.comissao_pct, p.comissao_valor, p.comissao_status, p.pontuacao, p.status, p.link_afiliado,
+                       p.ultima_publicacao,
+                       (SELECT MAX(data) FROM compartilhamentos c WHERE c.produto_id=p.id) AS compartilhado_em
+                       FROM produtos p
+                       WHERE p.status IN ('aprovado','na_fila','aguardando_aprovacao','publicado')
+                         AND p.ultimo_visto > ?
+                       ORDER BY (p.ultima_publicacao IS NULL), p.ultima_publicacao DESC, p.pontuacao DESC LIMIT ?""",
+                    (db.agora() - 3 * 86400, min(limite, 200)))
+
+
+@app.post("/api/produtos/{pid}/publicacao")
+async def publicacao(pid: int):
+    """Gera (ou reaproveita) o link de afiliado validado e a publicação pronta para o WhatsApp."""
+    p = db.one("SELECT * FROM produtos WHERE id=?", (pid,))
+    if not p:
+        raise HTTPException(404)
+    p.update(json.loads(p.get("extra") or "{}"))
+    try:
+        link = await links.obter(p, {"id": 0, "campanha": "whatsapp", "tipo": "whatsapp"})
+    except links.LinkErro as e:
+        return {"ok": False, "detalhe": str(e)}
+    await motor.completar_descricao(p)
+    texto = mensagens.whatsapp(p, link, semente=pid)
+    return {"ok": True, "link": link, "texto": texto, "wa_url": mensagens.url_whatsapp(texto),
+            "imagem": f"/api/produtos/{pid}/imagem" if p.get("imagem") else None}
+
+
+@app.post("/api/produtos/{pid}/compartilhado")
+def compartilhado(pid: int, d: dict = Body(default={})):
+    meio = str(d.get("meio") or "whatsapp")[:20]
+    link = db.scalar("SELECT link_afiliado FROM produtos WHERE id=?", (pid,), None)
+    db.execute("INSERT INTO compartilhamentos(produto_id,meio,link,data) VALUES(?,?,?,?)", (pid, meio, link, db.agora()))
+    return {"ok": True}
+
+
+@app.get("/api/produtos/{pid}/imagem")
+async def imagem(pid: int):
+    """Repassa a imagem oficial do produto (mesma origem), para o celular compartilhar foto + texto."""
+    from fastapi.responses import Response
+    url = db.scalar("SELECT imagem FROM produtos WHERE id=?", (pid,), None)
+    if not url or not str(url).startswith("https://"):
+        raise HTTPException(404)
+    try:
+        r = await http.requisitar("GET", url, tentativas=2)
+    except Exception:
+        raise HTTPException(502)
+    tipo = r.headers.get("content-type", "")
+    if r.status_code != 200 or not tipo.startswith("image/") or len(r.content) > 5_000_000:
+        raise HTTPException(502)
+    return Response(r.content, media_type=tipo, headers={"Cache-Control": "private, max-age=3600"})
+
+
+@app.get("/api/telegram/chats")
+async def telegram_chats():
+    """Descobre o seu chat privado: envie /start ao seu bot e chame esta rota."""
+    try:
+        return {"ok": True, "chats": await telegram.chats_privados()}
+    except Exception as e:
+        return {"ok": False, "detalhe": str(e)[:300], "chats": []}
 
 
 @app.get("/api/custos")

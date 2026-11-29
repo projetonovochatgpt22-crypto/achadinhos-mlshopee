@@ -206,6 +206,21 @@ async def enriquecer(prod: dict):
         pass
 
 
+def resumir(texto: str, limite: int = 220) -> str:
+    t = " ".join((texto or "").split())
+    if len(t) <= limite:
+        return t
+    corte = t[:limite]
+    fim = max(corte.rfind(". "), corte.rfind("! "))
+    return corte[:fim + 1] if fim > limite * 0.5 else corte.rsplit(" ", 1)[0] + "…"
+
+
+async def descricao(item_id: str) -> str:
+    """Descrição oficial do anúncio (GET /items/{id}/description), resumida."""
+    d = await get(f"/items/{item_id}/description")
+    return resumir(d.get("plain_text") or "")
+
+
 def montar_link(permalink: str) -> str | None:
     word, tool = config.get("ML_AFILIADO_MATT_WORD"), config.get("ML_AFILIADO_MATT_TOOL")
     if not (word and tool and permalink):

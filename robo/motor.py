@@ -25,7 +25,29 @@ TERMOS = {
     "Infantil": ["brinquedo educativo", "blocos de montar", "mochila infantil", "roupa bebê"],
     "Utilidades": ["mop", "aspirador portátil", "umidificador", "balança digital", "escova elétrica"],
     "Virais": ["achadinhos", "mini processador", "projetor portátil", "ring light", "garrafa motivacional"],
+    "Esportes": ["garrafa academia", "tapete yoga", "elástico exercício", "bicicleta acessórios"],
+    "Games": ["controle sem fio", "headset gamer", "mouse gamer", "teclado mecânico"],
 }
+# Categorias oficiais do ML correspondentes a cada grupo (usadas quando o grupo está ativo)
+CATEGORIAS_ML = {
+    "Eletrônicos": ["MLB1000", "MLB1648"], "Celulares": ["MLB1051"], "Casa": ["MLB1574"],
+    "Cozinha": ["MLB5726"], "Beleza": ["MLB1246"], "Moda": ["MLB1430"], "Ferramentas": ["MLB263532"],
+    "Infantil": ["MLB1384", "MLB1132"], "Utilidades": ["MLB5726"], "Virais": [],
+    "Esportes": ["MLB1276"], "Games": ["MLB1144"],
+}
+
+
+def canal_permitido(canal: dict, aj: dict) -> tuple[bool, str | None]:
+    """No modo assistente só o chat PRIVADO do Telegram recebe envios (IDs positivos = usuários).
+    Grupos/canais (IDs negativos ou @nome) e a API paga do WhatsApp ficam bloqueados."""
+    if not aj.get("modo_assistente"):
+        return True, None
+    if canal["tipo"] != "telegram":
+        return False, "modo assistente: envio automático ao WhatsApp desativado (use a aba Compartilhar)"
+    destino = str(canal["destino"]).strip()
+    if not destino.isdigit():
+        return False, "modo assistente: só chat privado do Telegram (grupos/canais bloqueados)"
+    return True, None
 CONSULTAS_POR_RODADA = 6
 
 
@@ -67,16 +89,20 @@ class Motor:
     # ---------------- consultas dinâmicas ----------------
     def consultas(self, plataforma: str) -> list:
         aj = ajustes.todos()
-        tend = (db.kv_get("tendencias", {}) or {}).get("termos", [])
-        termos = [t for lst in TERMOS.values() for t in lst] + list(aj["termos_extras"]) + tend[:40]
+        ativas = [c for c in aj["categorias_ativas"] if c in TERMOS] or list(TERMOS)
+        todas = len(ativas) == len(TERMOS)
+        tend = (db.kv_get("tendencias", {}) or {}).get("termos", []) if (todas or "Virais" in ativas) else []
+        termos = [t for g in ativas for t in TERMOS[g]] + list(aj["termos_extras"]) + tend[:40]
         if plataforma == "shopee":
+            # listas gerais (maior comissão / mais vendidos) só quando todas as categorias estão ativas
             base = [("lista", shopee.LIST_MAIOR_COMISSAO, shopee.SORT_COMISSAO),
-                    ("lista", shopee.LIST_MAIS_VENDIDOS, shopee.SORT_MAIS_VENDIDOS)]
+                    ("lista", shopee.LIST_MAIS_VENDIDOS, shopee.SORT_MAIS_VENDIDOS)] if todas else []
             for t in termos:
                 base.append(("termo", t, shopee.SORT_COMISSAO))
                 base.append(("termo", t, shopee.SORT_MAIS_VENDIDOS))
             return base
-        base = [("categoria", c) for c in ml.CATEGORIAS]
+        cats = list(dict.fromkeys(c for g in ativas for c in CATEGORIAS_ML.get(g, [])))
+        base = [("categoria", c) for c in cats]
         base += [("termo", t) for t in termos]
         return base
 
@@ -186,7 +212,7 @@ class Motor:
             return 0
         n = 0
         for c in db.query("SELECT * FROM canais WHERE ativo=1"):
-            if p["plataforma"] not in (c["plataformas"] or ""):
+            if p["plataforma"] not in (c["plataformas"] or "") or not canal_permitido(c, aj)[0]:
                 continue
             ja = db.one("SELECT id FROM fila WHERE produto_id=? AND canal_id=? AND status='pendente'", (produto_id, c["id"]))
             if not ja:
@@ -236,6 +262,20 @@ class Motor:
             db.erro("revalidacao", f"{p['plataforma']} {p['item_id']}: {e!r}")
             return p if db.agora() - (p["atualizado_em"] or 0) < 6 * 3600 else None
 
+    @staticmethod
+    async def completar_descricao(p: dict):
+        """Descrição oficial do anúncio (ML). A Shopee não fornece descrição na API: a mensagem usa só
+        dados verificados (avaliação, vendas, loja, frete). Nada é inventado."""
+        if not ajustes.get("incluir_descricao") or p.get("descricao") is not None or p["plataforma"] != "mercadolivre":
+            return
+        try:
+            p["descricao"] = await ml.descricao(p["item_id"])
+        except Exception:
+            p["descricao"] = ""
+        extra = json.loads(db.scalar("SELECT extra FROM produtos WHERE id=?", (p["id"],), "{}") or "{}")
+        extra["descricao"] = p["descricao"]
+        db.execute("UPDATE produtos SET extra=? WHERE id=?", (json.dumps(extra, ensure_ascii=False), p["id"]))
+
     async def publicar_item(self, item: dict, canal: dict) -> bool:
         p = db.one("SELECT * FROM produtos WHERE id=?", (item["produto_id"],))
         if not p:
@@ -256,10 +296,16 @@ class Motor:
             db.execute("UPDATE produtos SET link_status='nao_confirmado', motivo=? WHERE id=?", (str(e), p["id"]))
             db.erro("links", f"publicação bloqueada ({p['plataforma']} {p['item_id']}): {e}")
             return False
+        permitido, motivo = canal_permitido(canal, ajustes.todos())
+        if not permitido:  # dupla checagem: nada vai para grupo no modo assistente
+            db.execute("UPDATE fila SET status='cancelado', erro=? WHERE id=?", (motivo, item["id"]))
+            return False
+        await self.completar_descricao(p)
         msg = mensagens.gerar(p, link, semente=p["id"] * 31 + canal["id"])
         try:
             if canal["tipo"] == "telegram":
-                id_ext = await telegram.enviar(canal["destino"], msg, p.get("imagem"))
+                id_ext = await telegram.enviar(canal["destino"], msg, p.get("imagem"),
+                                               botoes=mensagens.botoes(p, link))
             else:
                 id_ext = await whatsapp.enviar(canal["destino"], p["titulo"], mensagens.brl(p["preco"]), link, p.get("imagem"))
         except CanalErro as e:
@@ -301,6 +347,12 @@ class Motor:
                     if db.agora() - (canal["ultimo_envio"] or 0) < self.intervalo_canal(canal, aj):
                         continue
                     if canal["tipo"] == "whatsapp" and not whatsapp.configurado():
+                        continue
+                    if not canal_permitido(canal, aj)[0]:
+                        continue
+                    if aj["max_ofertas_dia"] and db.scalar(
+                            "SELECT COUNT(*) FROM publicacoes WHERE canal_id=? AND enviado_em>?",
+                            (canal["id"], db.agora() - 86400)) >= aj["max_ofertas_dia"]:
                         continue
                     item = db.one("""SELECT * FROM fila WHERE canal_id=? AND status='pendente' AND proxima_tentativa<=?
                                      ORDER BY prioridade DESC, criado_em LIMIT 1""", (canal["id"], db.agora()))
