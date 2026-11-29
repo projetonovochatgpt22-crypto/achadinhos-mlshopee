@@ -4,6 +4,21 @@ Garimpa ofertas sozinho, confere se o desconto é real, calcula a comissão, dá
 
 **Não usa IA em execução.** Pesquisa, filtros, cálculos, duplicidade, fila e publicação são feitos por código comum e APIs oficiais. O custo com IA é **R$ 0**.
 
+## Modo vitrine (temporário, ligado por padrão)
+
+O robô envia achadinhos ao seu **Telegram privado sem link de afiliado**:
+
+- foto, nome e preço;
+- preço anterior e % OFF, só quando verificáveis;
+- avaliação, vendas, loja e plataforma;
+- link original do produto, sem nenhum parâmetro de afiliado.
+
+Os filtros de qualidade e preço e o bloqueio de repetidos continuam valendo. A comissão é ignorada. Grupos ficam bloqueados.
+
+Para buscar no Mercado Livre basta a aplicação gratuita de desenvolvedor. A Shopee só tem busca oficial pela Open API de afiliados (AppID e Secret).
+
+Para monetizar, desmarque **Modo vitrine** no Painel: a estrutura de afiliados continua intacta. Veja [docs/WINDOWS.md](docs/WINDOWS.md).
+
 ## Modo assistente pessoal (padrão)
 
 O robô funciona como seu **assistente de garimpo**. Ele pesquisa, analisa e gera a publicação completa: foto, título, descrição (quando a plataforma fornece), preço e link de afiliado validado. Depois, envia **só para o seu Telegram privado**. Custo: R$ 0.

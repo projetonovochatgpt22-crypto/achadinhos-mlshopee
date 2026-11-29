@@ -14,6 +14,31 @@ Tudo aqui é gratuito. Não é preciso cartão nem plano pago.
 - Sem janela: `scripts\iniciar-segundo-plano.bat`. Para encerrar, use `scripts\parar.bat`.
 - O robô começa **desligado** e no **modo assistente pessoal**: ele só envia para o seu Telegram privado e nunca publica em grupos.
 
+## Começar rápido: MODO VITRINE (sem afiliados, ligado por padrão)
+
+O robô envia **achadinhos ao seu Telegram privado sem link de afiliado**. A mensagem traz:
+
+- foto;
+- nome;
+- preço;
+- preço anterior e % OFF, só quando verificáveis;
+- avaliação e vendas;
+- loja;
+- plataforma;
+- link original do produto.
+
+Ele nunca publica em grupos.
+
+| Para buscar em | Você precisa | Precisa de afiliado? |
+|---|---|---|
+| Telegram (receber) | token do @BotFather (passo 3) | não |
+| Mercado Livre | só o passo **5a** (aplicação gratuita de desenvolvedor) | **não**, pule o 5b |
+| Shopee | AppID/Secret da Open API (passo 4) | a Shopee só oferece busca pela Open API **de afiliados**. Sem ela, a Shopee fica desativada (não usamos scraping) |
+
+Para começar só com o Mercado Livre, faça os passos 3 e 5a, desmarque **Shopee ativa** no Painel e ligue o robô.
+
+Quando quiser monetizar, desmarque **Modo vitrine** no Painel. Toda a parte de afiliados volta a funcionar, sem reinstalar nada.
+
 ## 3. Conectar o Telegram (obrigatório, ~3 min)
 
 1. No Telegram, abra **@BotFather**, envie `/newbot`, escolha um nome e copie o **token**.

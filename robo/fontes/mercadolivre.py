@@ -146,6 +146,7 @@ def normalizar(r: dict, cat_raiz: str | None = None) -> dict:
         "link_original": r.get("permalink"),
         "categoria": cat_raiz or r.get("category_id"),
         "loja": vend.get("nickname"),
+        "seller_id": vend.get("id"),
         "preco": preco,
         "preco_original": orig if desc else None,
         "preco_original_fonte": "plataforma" if desc else None,
@@ -213,6 +214,14 @@ def resumir(texto: str, limite: int = 220) -> str:
     corte = t[:limite]
     fim = max(corte.rfind(". "), corte.rfind("! "))
     return corte[:fim + 1] if fim > limite * 0.5 else corte.rsplit(" ", 1)[0] + "…"
+
+
+async def nome_loja(seller_id) -> str | None:
+    """Apelido público do vendedor (GET /users/{id}); a busca nem sempre traz o nome."""
+    try:
+        return (await get(f"/users/{int(seller_id)}")).get("nickname")
+    except (MLErro, ValueError, TypeError):
+        return None
 
 
 async def descricao(item_id: str) -> str:

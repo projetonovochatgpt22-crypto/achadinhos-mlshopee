@@ -124,6 +124,7 @@ def status():
     aj = ajustes.todos()
     return {
         "ligado": aj["robo_ligado"], "modo": aj["modo"], "modo_assistente": aj["modo_assistente"],
+        "modo_vitrine": aj["modo_vitrine"],
         "shopee_ativo": aj["shopee_ativo"], "ml_ativo": aj["ml_ativo"],
         "conexoes": {"shopee": shopee.configurado(), "mercadolivre": ml.configurado() and ml.conectado(),
                      "ml_link": bool(config.get("ML_AFILIADO_MATT_WORD") and aj["ml_link_confirmado"]),
@@ -147,7 +148,7 @@ def status():
 
 @app.post("/api/robo")
 async def robo(d: dict = Body(...)):
-    novos = {k: d[k] for k in ("robo_ligado", "shopee_ativo", "ml_ativo", "modo", "modo_assistente") if k in d}
+    novos = {k: d[k] for k in ("robo_ligado", "shopee_ativo", "ml_ativo", "modo", "modo_assistente", "modo_vitrine") if k in d}
     aj = ajustes.salvar(novos)
     for ev in motor.acordar.values():
         ev.set()
@@ -417,6 +418,12 @@ async def publicacao(pid: int):
     if not p:
         raise HTTPException(404)
     p.update(json.loads(p.get("extra") or "{}"))
+    if ajustes.get("modo_vitrine"):
+        link = links.link_original(p)
+        await motor.completar_loja(p)
+        texto = mensagens.texto_simples(mensagens.gerar_vitrine(p, link, semente=pid, limite=4000))
+        return {"ok": True, "link": link, "texto": texto, "wa_url": mensagens.url_whatsapp(texto), "vitrine": True,
+                "imagem": f"/api/produtos/{pid}/imagem" if p.get("imagem") else None}
     try:
         link = await links.obter(p, {"id": 0, "campanha": "whatsapp", "tipo": "whatsapp"})
     except links.LinkErro as e:
