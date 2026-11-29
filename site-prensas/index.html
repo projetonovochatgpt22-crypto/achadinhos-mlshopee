@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eletricista e Prensas Hidráulicas</title>
-<meta property="og:title" content="Eletricista e Prensas Hidráulicas">
-<meta property="og:description" content="Elétrica residencial, comercial e industrial + conserto de prensas hidráulicas. Orçamento pelo WhatsApp (21) 99908-0851.">
+<title>Conserto de Prensas Hidráulicas</title>
+<meta property="og:title" content="Conserto de Prensas Hidráulicas">
+<meta property="og:description" content="Conserto, manutenção e reforma de prensas hidráulicas: vazamentos, vedações, cilindros, bombas, válvulas e parte elétrica. Orçamento pelo WhatsApp (21) 99908-0851.">
 <meta property="og:image" content="foto.jpg">
-<meta name="description" content="Eletricista experiente e técnico em prensas hidráulicas. Elétrica residencial, comercial e industrial. Orçamento pelo WhatsApp.">
+<meta name="description" content="Conserto, manutenção e reforma de prensas hidráulicas. Orçamento pelo WhatsApp.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -106,7 +106,7 @@
   .marquee{background:var(--accent);color:var(--accent-ink);overflow:hidden;white-space:nowrap;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;text-transform:uppercase;padding:12px 0}
   .marquee div{display:inline-block;animation:mq 28s linear infinite}
   .marquee span{margin:0 26px}
-  .marquee span::before{content:"⚡ ";}
+  .marquee span::before{content:"⚙ ";}
   @keyframes mq{to{transform:translateX(-50%)}}
 
   section{padding:96px 0}
@@ -117,7 +117,9 @@
   .center{text-align:center;margin-left:auto;margin-right:auto}
 
   /* ---------- Serviços ---------- */
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.grid{grid-template-columns:1fr}}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;position:relative;overflow:hidden;transition:transform .3s, box-shadow .3s, border-color .3s}
   .card::before{content:"";position:absolute;left:0;top:0;height:4px;width:0;background:var(--accent);transition:width .4s}
   .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,0,0,.12);border-color:transparent}
@@ -160,6 +162,13 @@
 
   /* ---------- Depoimentos ---------- */
   .alt{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .symptoms{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+  .sym{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:12px;background:var(--bg);border:1px solid var(--line);transition:transform .25s, border-color .25s}
+  .sym:hover{transform:translateY(-3px);border-color:var(--accent)}
+  .sym b{flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+  .sym p{font-size:15px;min-width:0}
+  .sym p strong{display:block}
+  .sym p span{color:var(--muted)}
   .reviews{position:relative;max-width:820px;margin:0 auto}
   .slides{position:relative;min-height:290px}
   .review{position:absolute;inset:0;opacity:0;transform:translateX(40px) scale(.98);transition:opacity .6s, transform .6s;pointer-events:none;
@@ -235,10 +244,11 @@
 
 <header id="top">
   <div class="wrap">
-    <a href="#inicio" class="logo"><i><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-bolt"/></svg></i><span data-c="nome">Eletricista &amp; Prensas</span></a>
+    <a href="#inicio" class="logo"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><use href="#i-press"/></svg></i><span data-c="nome">Eletricista &amp; Prensas</span></a>
     <nav>
       <a href="#servicos">Serviços</a>
-      <a href="#curriculo">Currículo</a>
+      <a href="#sinais">Defeitos</a>
+      <a href="#curriculo">Experiência</a>
       <a href="#depoimentos">Avaliações</a>
       <a href="#orcamento">Orçamento</a>
     </nav>
@@ -253,8 +263,8 @@
     <div class="wrap">
       <div>
         <span class="tag reveal"><i class="dot"></i>Orçamento rápido pelo WhatsApp</span>
-        <h1 class="reveal d1">Eletricista <em>de confiança</em> e especialista em prensas hidráulicas</h1>
-        <p class="lead reveal d2">Mais de <span data-c="anos">7</span> anos resolvendo problemas elétricos e hidráulicos em casas, comércios e indústrias. Serviço bem feito, preço justo e palavra cumprida.</p>
+        <h1 class="reveal d1">Conserto de <em>prensas hidráulicas</em></h1>
+        <p class="lead reveal d2">Prensa vazando óleo, sem força ou parada? Mais de <span data-c="anos">7</span> anos consertando prensas de oficinas, metalúrgicas e indústrias. Diagnóstico certo, orçamento antes e serviço com garantia.</p>
         <div class="ctas reveal d3">
           <a class="btn btn-wa" data-wa href="#"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg>Chamar no WhatsApp</a>
           <a class="btn btn-ghost" href="#orcamento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-clip"/></svg>Pedir orçamento</a>
@@ -267,17 +277,17 @@
       </div>
       <div class="photo reveal d2">
         <div class="ring"></div>
-        <div class="frame"><img src="foto.jpg" alt="Foto do profissional"></div>
+        <div class="frame"><img src="foto.jpg" alt="Foto do técnico em prensas hidráulicas"></div>
         <div class="badge b2"><i>✅</i><div>Garantia<small>em todo serviço</small></div></div>
-        <div class="badge b1"><i>⚡</i><div>Elétrica + Hidráulica<small>um só profissional</small></div></div>
+        <div class="badge b1"><i>⚙️</i><div>Hidráulica + elétrica<small>da prensa completa</small></div></div>
       </div>
     </div>
     <div class="scroll-cue"><span></span>role</div>
   </section>
 
   <div class="marquee"><div>
-    <span>Instalações elétricas</span><span>Quadros de distribuição</span><span>Motores elétricos</span><span>Prensas hidráulicas</span><span>Manutenção industrial</span><span>Padrão de entrada</span><span>Iluminação</span><span>Orçamento sem compromisso</span>
-    <span>Instalações elétricas</span><span>Quadros de distribuição</span><span>Motores elétricos</span><span>Prensas hidráulicas</span><span>Manutenção industrial</span><span>Padrão de entrada</span><span>Iluminação</span><span>Orçamento sem compromisso</span>
+    <span>Prensas hidráulicas</span><span>Vazamentos</span><span>Kits de vedação</span><span>Cilindros</span><span>Bombas e válvulas</span><span>Parte elétrica</span><span>Reforma completa</span><span>Orçamento sem compromisso</span>
+    <span>Prensas hidráulicas</span><span>Vazamentos</span><span>Kits de vedação</span><span>Cilindros</span><span>Bombas e válvulas</span><span>Parte elétrica</span><span>Reforma completa</span><span>Orçamento sem compromisso</span>
   </div></div>
 
   <!-- ===== SERVIÇOS ===== -->
@@ -286,15 +296,34 @@
       <div class="head reveal">
         <small>O que eu faço</small>
         <h2>Serviços</h2>
-        <p>Da tomada de casa ao painel da fábrica. Do vazamento na prensa ao motor que não liga.</p>
+        <p>Prensas hidráulicas de oficina, de bancada, tipo H, tipo C e industriais, manuais ou motorizadas, de qualquer marca.</p>
       </div>
       <div class="grid">
-        <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-home"/></svg></div><h3>Elétrica residencial</h3><p>Instalação e reforma, tomadas, chuveiros, disjuntores, troca de fiação antiga e curto-circuito.</p></div>
-        <div class="card reveal d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-store"/></svg></div><h3>Comercial e predial</h3><p>Lojas, escritórios e condomínios: quadros, iluminação, padrão de entrada e adequações.</p></div>
-        <div class="card reveal d2"><span class="pill">Indústria</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-factory"/></svg></div><h3>Elétrica industrial</h3><p>Painéis de comando, motores trifásicos, partidas, inversores e manutenção de máquinas.</p></div>
-        <div class="card reveal"><span class="pill">Especialidade</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-press"/></svg></div><h3>Prensas hidráulicas</h3><p>Conserto, vazamentos, vedações, cilindros, bombas, válvulas e reforma completa.</p></div>
-        <div class="card reveal d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-motor"/></svg></div><h3>Motores e bombas</h3><p>Diagnóstico, ligação, troca de capacitor, rolamentos e manutenção de motores e bombas d’água.</p></div>
-        <div class="card reveal d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-shield"/></svg></div><h3>Manutenção preventiva</h3><p>Revisão periódica para evitar parada, prejuízo e risco de incêndio.</p></div>
+        <div class="card reveal"><span class="pill">Mais pedido</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-wrench"/></svg></div><h3>Conserto e diagnóstico</h3><p>Prensa parada ou com defeito? Encontro a causa e resolvo de forma definitiva, sem gambiarra.</p></div>
+        <div class="card reveal d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-drop"/></svg></div><h3>Vazamentos e vedações</h3><p>Troca de retentores, gaxetas, o-rings e kits de vedação do cilindro, das válvulas e das conexões.</p></div>
+        <div class="card reveal d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-cyl"/></svg></div><h3>Cilindros hidráulicos</h3><p>Desmontagem, recuperação de haste e camisa, troca de vedações e teste de pressão.</p></div>
+        <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-gauge"/></svg></div><h3>Bombas e válvulas</h3><p>Reparo de bomba, válvula de alívio e comando. Regulagem de pressão para a prensa voltar à força certa.</p></div>
+        <div class="card reveal d1"><span class="pill">Diferencial</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-bolt-o"/></svg></div><h3>Parte elétrica da prensa</h3><p>Motor, botoeira, chave de partida, comando e fiação. Hidráulica e elétrica resolvidas pelo mesmo técnico.</p></div>
+        <div class="card reveal d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-refresh"/></svg></div><h3>Reforma e preventiva</h3><p>Reforma de prensa antiga, troca de óleo e filtros, e revisão periódica para evitar parada.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DEFEITOS ===== -->
+  <section id="sinais" class="alt">
+    <div class="wrap">
+      <div class="head reveal">
+        <small>Sua prensa está assim?</small>
+        <h2>Defeitos que eu conserto</h2>
+        <p>Quanto antes for olhado, mais barato fica o reparo.</p>
+      </div>
+      <div class="symptoms">
+        <div class="sym reveal"><b>!</b><p><strong>Vazando óleo</strong><span>No cilindro, nas mangueiras ou nas conexões.</span></p></div>
+        <div class="sym reveal d1"><b>!</b><p><strong>Sem força / perdendo pressão</strong><span>Não chega na tonelagem ou o pistão desce sozinho.</span></p></div>
+        <div class="sym reveal d2"><b>!</b><p><strong>Barulho ou trepidação</strong><span>Bomba chiando, golpes ou vibração.</span></p></div>
+        <div class="sym reveal"><b>!</b><p><strong>Lenta ou travando</strong><span>Haste sobe e desce devagar ou para no meio.</span></p></div>
+        <div class="sym reveal d1"><b>!</b><p><strong>Óleo esquentando</strong><span>Superaquecimento durante o trabalho.</span></p></div>
+        <div class="sym reveal d2"><b>!</b><p><strong>Não liga</strong><span>Motor, botoeira ou comando elétrico com defeito.</span></p></div>
       </div>
     </div>
   </section>
@@ -304,8 +333,8 @@
     <div class="wrap">
       <div class="head reveal">
         <small>Trajetória</small>
-        <h2>Currículo</h2>
-        <p>Experiência de verdade em elétrica e hidráulica — do serviço em casa à máquina parada na fábrica.</p>
+        <h2>Experiência</h2>
+        <p>Mais de 7 anos com as mãos na máquina: prensa parada é produção parada, e eu sei disso.</p>
       </div>
       <div class="cv-grid">
         <div class="timeline" id="timeline"></div>
@@ -322,7 +351,7 @@
   <section style="padding:70px 0">
     <div class="wrap nums">
       <div class="num reveal"><b><span class="count" data-to-c="anos">7</span>+</b><span>anos de experiência</span></div>
-      <div class="num reveal d1"><b>2 em 1</b><span>elétrica e hidráulica</span></div>
+      <div class="num reveal d1"><b>2 em 1</b><span>hidráulica e elétrica da prensa</span></div>
       <div class="num reveal d2"><b>Seg–Sáb</b><span>horário comercial</span></div>
       <div class="num reveal d3"><b>100%</b><span>orçamento antes do serviço</span></div>
     </div>
@@ -348,7 +377,7 @@
     <div class="wrap">
       <div class="head reveal">
         <small>Orçamento sem compromisso</small>
-        <h2>Qual é o problema?</h2>
+        <h2>Qual é o problema da prensa?</h2>
         <p>Marque o que está acontecendo, preencha rapidinho e a mensagem chega pronta no meu WhatsApp.</p>
       </div>
       <div class="q-grid">
@@ -367,7 +396,7 @@
           <div class="fields">
             <label class="f">Seu nome<input name="nome" placeholder="Ex.: Maria"></label>
             <label class="f">Bairro / cidade<input name="local" placeholder="Ex.: Centro"></label>
-            <label class="f full">Conte mais (opcional)<textarea name="msg" rows="3" placeholder="Ex.: o disjuntor desarma quando ligo o chuveiro"></textarea></label>
+            <label class="f full">Conte mais (opcional)<textarea name="msg" rows="3" placeholder="Ex.: prensa de 30 toneladas vazando óleo no cilindro"></textarea></label>
           </div>
           <p class="err" id="err">Marque pelo menos um problema e escreva seu nome 🙂</p>
           <button class="btn btn-wa" type="submit"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg>Enviar pedido pelo WhatsApp</button>
@@ -384,15 +413,20 @@
   </section>
 </main>
 
-<footer><b data-c="nome">Eletricista &amp; Prensas</b> · Eletricista e técnico em prensas hidráulicas<br>© <span id="ano"></span> · Feito com carinho pela família ❤️</footer>
+<footer><b data-c="nome">Eletricista &amp; Prensas</b> · Conserto e manutenção de prensas hidráulicas<br>© <span id="ano"></span> · Feito com carinho pela família ❤️</footer>
 
-<a class="float-wa" id="fwa" data-wa href="#" aria-label="Falar no WhatsApp"><em>Precisa de um eletricista? 👋</em><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg></a>
+<a class="float-wa" id="fwa" data-wa href="#" aria-label="Falar no WhatsApp"><em>Prensa com problema? 👋</em><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg></a>
 
 <!-- Ícones -->
 <svg width="0" height="0" style="position:absolute">
   <symbol id="i-wa" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
   <symbol id="i-g" viewBox="0 0 24 24"><path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3ZM12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22Zm-5.6-8a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9l3.3-2.5ZM12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.8 9.4 6 12 6Z"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.8 3.8Z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.7s-6 6.3-6 11a6 6 0 0 0 12 0c0-4.7-6-11-6-11Z"/></symbol>
+  <symbol id="i-cyl" viewBox="0 0 24 24"><rect x="3" y="8" width="12" height="8" rx="1"/><path d="M15 12h6M21 9v6M6 8V6M12 8V6"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M12 5V3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></symbol>
   <symbol id="i-bolt-o" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></symbol>
   <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/></symbol>
@@ -411,7 +445,7 @@
    DADOS DO SITE — troque só aqui e o site inteiro atualiza sozinho
    ================================================================= */
 const CONFIG = {
-  nome:      "Eletricista & Prensas",
+  nome:      "Conserto de Prensas",
   telefone:  "(21) 99908-0851",
   whatsapp:  "5521999080851",          // só números: 55 + DDD + número
   endereco:  "Rua Cabo Gastão Gama",
@@ -422,24 +456,24 @@ const CONFIG = {
 
   // Experiência (linha do tempo) — edite à vontade
   curriculo: [
-    { quando: "7+ anos",    titulo: "Eletricista de profissão",           texto: "Mais de 7 anos resolvendo problemas elétricos com segurança e capricho." },
-    { quando: "Elétrica",   titulo: "Residencial, comercial e industrial", texto: "Instalações, reformas, quadros, iluminação, motores e painéis de máquinas." },
-    { quando: "Hidráulica", titulo: "Prensas hidráulicas",                 texto: "Conserto de vazamentos, vedações, cilindros, bombas, válvulas e parte elétrica." },
-    { quando: "Hoje",       titulo: "Atendimento próprio",                 texto: "Atendimento direto, sem intermediário: orçamento antes, serviço bem feito e garantia." }
+    { quando: "7+ anos",    titulo: "Técnico em prensas hidráulicas", texto: "Mais de 7 anos consertando prensas de oficinas, metalúrgicas e indústrias." },
+    { quando: "Hidráulica", titulo: "Vedações, cilindros e bombas",   texto: "Vazamentos, perda de pressão, cilindros, bombas e válvulas resolvidos de vez." },
+    { quando: "Elétrica",   titulo: "Parte elétrica da prensa",       texto: "Motor, comando, botoeira e fiação: a prensa sai funcionando por completo." },
+    { quando: "Hoje",       titulo: "Atendimento direto",             texto: "Sem intermediário: orçamento antes, serviço bem feito e garantia." }
   ],
   especialidades: [
-    ["Elétrica residencial e predial", 95],
-    ["Elétrica industrial e comandos", 90],
-    ["Prensas hidráulicas", 95],
-    ["Motores e bombas", 90]
+    ["Vazamentos e vedações", 95],
+    ["Cilindros hidráulicos", 92],
+    ["Bombas e válvulas", 90],
+    ["Elétrica da prensa", 90]
   ],
-  areas: ["Casas e apartamentos", "Comércios e escritórios", "Oficinas e metalúrgicas", "Indústrias"],
+  areas: ["Oficinas mecânicas", "Metalúrgicas e serralherias", "Borracharias e auto centers", "Indústrias"],
 
   // Opções de problema no orçamento
   problemas: [
-    ["⚡", "Falta de energia"], ["🔌", "Tomada / interruptor"], ["🚿", "Chuveiro"], ["🔥", "Disjuntor desarmando"],
-    ["💡", "Iluminação"], ["🏠", "Instalação nova / reforma"], ["⚙️", "Motor / bomba"], ["🏭", "Painel / máquina industrial"],
-    ["🛢️", "Prensa vazando óleo"], ["📉", "Prensa sem pressão"], ["🔧", "Manutenção preventiva"], ["❓", "Outro problema"]
+    ["🛢️", "Vazando óleo"], ["📉", "Sem força / perdendo pressão"], ["⬇️", "Pistão descendo sozinho"], ["🐢", "Lenta ou travando"],
+    ["🔊", "Barulho na bomba"], ["🔥", "Óleo esquentando"], ["🔌", "Não liga / parte elétrica"], ["🔧", "Reforma completa"],
+    ["🛠️", "Manutenção preventiva"], ["❓", "Outro problema"]
   ]
 };
 /* ================================================================= */
@@ -453,7 +487,7 @@ $$("[data-tel]").forEach(a => a.href = "tel:+" + CONFIG.whatsapp);
 $$("[data-maps]").forEach(a => a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(CONFIG.endereco));
 $("#g-link").href = CONFIG.googleUrl;
 $("#ano").textContent = new Date().getFullYear();
-document.title = "Eletricista e Prensas Hidráulicas · " + CONFIG.telefone;
+document.title = "Conserto de Prensas Hidráulicas · " + CONFIG.telefone;
 
 // Currículo
 $("#timeline").innerHTML = CONFIG.curriculo.map((c, i) =>
