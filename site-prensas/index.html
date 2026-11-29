@@ -3,376 +3,509 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Conserto de Prensas Hidráulicas</title>
-<meta name="description" content="Conserto, manutenção e reforma de prensas hidráulicas. Atendimento rápido, orçamento pelo WhatsApp.">
+<title>Eletricista e Prensas Hidráulicas</title>
+<meta name="description" content="Eletricista experiente e técnico em prensas hidráulicas. Elétrica residencial, comercial e industrial. Orçamento pelo WhatsApp.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#f5f3ef; --surface:#ffffff; --ink:#16181b; --muted:#5b6168; --line:#e2ded6;
-    --accent:#f2a900; --accent-ink:#1a1400; --dark:#15181c; --dark-2:#1f2328; --on-dark:#eef0f2; --on-dark-muted:#a7aeb6;
+    --accent:#f2a900; --accent-2:#ffd24d; --accent-ink:#1a1400; --label:#9a6c00;
+    --dark:#121417; --dark-2:#1c2025; --dark-line:#2c3238; --on-dark:#eef0f2; --on-dark-muted:#a7aeb6;
     --wa:#1fa855;
   }
   @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --bg:#111316; --surface:#1a1d21; --ink:#eef0f2; --muted:#a7aeb6; --line:#2a2f35;
-    }
+    :root:not([data-theme="light"]){ --bg:#0f1114; --surface:#181b1f; --ink:#eef0f2; --muted:#a7aeb6; --line:#2a2f35; --label:#f2a900; }
   }
-  :root[data-theme="dark"]{ --bg:#111316; --surface:#1a1d21; --ink:#eef0f2; --muted:#a7aeb6; --line:#2a2f35; }
+  :root[data-theme="dark"]{ --bg:#0f1114; --surface:#181b1f; --ink:#eef0f2; --muted:#a7aeb6; --line:#2a2f35; --label:#f2a900; }
 
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
   a{color:inherit}
   img{max-width:100%;display:block}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-  h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;letter-spacing:.01em;text-transform:uppercase}
-  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:6px;font-weight:600;text-decoration:none;font-size:16px;transition:transform .15s, filter .15s}
-  .btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
-  .btn-wa{background:var(--wa);color:#fff}
-  .btn-ghost{border:1.5px solid currentColor}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+  h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.02;letter-spacing:.01em;text-transform:uppercase}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:8px;font-weight:600;text-decoration:none;font-size:16px;transition:transform .2s, box-shadow .2s;border:0;cursor:pointer;font-family:inherit}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-wa{background:var(--wa);color:#fff;box-shadow:0 6px 20px rgba(31,168,85,.35)}
+  .btn-wa:hover{box-shadow:0 10px 28px rgba(31,168,85,.5)}
+  .btn-ghost{border:1.5px solid rgba(255,255,255,.35);color:var(--on-dark)}
   .btn svg{width:20px;height:20px;flex:none}
 
-  /* Topo */
-  header{position:sticky;top:0;z-index:20;background:var(--dark);color:var(--on-dark);border-bottom:3px solid var(--accent)}
-  header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
-  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.02em}
-  .logo i{width:34px;height:34px;border-radius:6px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font-style:normal}
-  nav{display:flex;gap:24px;font-size:15px}
-  nav a{text-decoration:none;color:var(--on-dark-muted)}
-  nav a:hover{color:var(--on-dark)}
-  .top-call{padding:10px 16px;font-size:15px}
-  @media (max-width:820px){nav{display:none}}
-  @media (max-width:420px){.top-call span{display:none}.logo{font-size:19px}}
+  /* ---------- Animações ---------- */
+  .reveal{opacity:0;transform:translateY(36px);transition:opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  .reveal.d1{transition-delay:.1s}.reveal.d2{transition-delay:.2s}.reveal.d3{transition-delay:.3s}.reveal.d4{transition-delay:.4s}.reveal.d5{transition-delay:.5s}
+  @keyframes kenburns{0%{transform:scale(1.02) translateY(0)}100%{transform:scale(1.12) translateY(-12px)}}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(-1deg)}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(31,168,85,.6)}70%{box-shadow:0 0 0 18px rgba(31,168,85,0)}100%{box-shadow:0 0 0 0 rgba(31,168,85,0)}}
+  @keyframes zap{0%,92%,100%{opacity:.15}94%{opacity:1}96%{opacity:.3}98%{opacity:.9}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes shine{0%{transform:translateX(-120%) skewX(-20deg)}100%{transform:translateX(220%) skewX(-20deg)}}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 
-  /* Hero */
-  .hero{background:
-      repeating-linear-gradient(135deg, transparent 0 22px, rgba(255,255,255,.025) 22px 44px),
-      radial-gradient(1200px 500px at 85% -10%, #2b3036 0%, transparent 60%), var(--dark);
-    color:var(--on-dark);padding:72px 0 84px;position:relative;overflow:hidden}
-  .hero .wrap{display:grid;grid-template-columns:1.25fr .9fr;gap:48px;align-items:center}
-  .tag{display:inline-block;background:rgba(242,169,0,.14);color:var(--accent);border:1px solid rgba(242,169,0,.4);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-  .hero h1{font-size:clamp(42px,7vw,76px);margin:18px 0 18px}
-  .hero h1 em{font-style:normal;color:var(--accent)}
-  .hero p.lead{color:var(--on-dark-muted);font-size:18px;max-width:560px}
-  .hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-  .hero .btn-ghost{color:var(--on-dark)}
-  .proofs{display:flex;flex-wrap:wrap;gap:22px;margin-top:34px;color:var(--on-dark-muted);font-size:14px}
-  .proofs b{display:block;color:var(--on-dark);font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1}
-  .press{width:100%;max-width:380px;justify-self:center}
-  @media (max-width:860px){.hero .wrap{grid-template-columns:1fr}.press{max-width:260px;order:-1}.hero{padding:44px 0 60px}}
+  /* ---------- Topo ---------- */
+  header{position:fixed;inset:0 0 auto;z-index:40;transition:background .3s, box-shadow .3s;color:var(--on-dark)}
+  header.solid{background:rgba(18,20,23,.94);backdrop-filter:blur(8px);box-shadow:0 2px 0 var(--accent)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:12px}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.02em;min-width:0}
+  .logo i{width:36px;height:36px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);flex:none}
+  .logo i svg{width:22px;height:22px}
+  .logo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  nav{display:flex;gap:26px;font-size:15px}
+  nav a{text-decoration:none;color:var(--on-dark-muted);transition:color .2s}
+  nav a:hover{color:var(--accent)}
+  .top-call{padding:10px 16px;font-size:15px;flex:none}
+  @media (max-width:900px){nav{display:none}}
+  @media (max-width:440px){.top-call span{display:none}.logo{font-size:19px}}
 
-  /* Faixa */
-  .strip{background:var(--accent);color:var(--accent-ink)}
-  .strip .wrap{display:flex;flex-wrap:wrap;gap:10px 32px;justify-content:center;padding:14px 20px;font-weight:600;font-size:15px}
-  .strip span::before{content:"✔ ";}
+  /* ---------- Hero ---------- */
+  .hero{min-height:100svh;display:flex;align-items:center;color:var(--on-dark);position:relative;overflow:hidden;padding:110px 0 70px;
+    background:radial-gradient(900px 600px at 80% 20%, #2a2f36 0%, transparent 60%), radial-gradient(600px 400px at 0% 100%, rgba(242,169,0,.12), transparent 70%), var(--dark)}
+  .hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse at 70% 40%,#000 20%,transparent 75%)}
+  .bolt-bg{position:absolute;width:520px;right:-80px;top:40px;color:var(--accent);animation:zap 5s infinite;pointer-events:none}
+  .hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center;position:relative}
+  .tag{display:inline-flex;align-items:center;gap:8px;background:rgba(242,169,0,.14);color:var(--accent);border:1px solid rgba(242,169,0,.4);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+  .tag .dot{width:8px;height:8px;border-radius:50%;background:var(--wa);animation:pulse 2s infinite}
+  .hero h1{font-size:clamp(44px,7.4vw,86px);margin:20px 0 20px}
+  .hero h1 em{font-style:normal;color:var(--accent);position:relative;display:inline-block}
+  .hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:6px;background:var(--accent);opacity:.25;border-radius:3px}
+  .hero p.lead{color:var(--on-dark-muted);font-size:19px;max-width:580px}
+  .hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+  .stats{display:grid;grid-template-columns:repeat(3,auto);gap:18px 36px;margin-top:40px;justify-content:start}
+  .stats div{color:var(--on-dark-muted);font-size:14px;border-left:3px solid var(--accent);padding-left:12px}
+  .stats b{display:block;color:var(--on-dark);font-family:"Barlow Condensed",sans-serif;font-size:38px;line-height:1}
 
-  section{padding:80px 0}
-  .head{max-width:640px;margin-bottom:40px}
-  .head small{color:#b07c00;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
-  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .head small{color:var(--accent)}}
-  :root[data-theme="dark"] .head small{color:var(--accent)}
-  .head h2{font-size:clamp(34px,5vw,50px);margin:8px 0 12px}
-  .head p{color:var(--muted)}
+  .photo{position:relative;justify-self:center;width:100%;max-width:400px;animation:floaty 7s ease-in-out infinite}
+  .photo .frame{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:3/4;box-shadow:0 30px 80px rgba(0,0,0,.55);border:3px solid var(--accent)}
+  .photo .frame img{width:100%;height:100%;object-fit:cover;animation:kenburns 14s ease-in-out infinite alternate}
+  .photo .frame::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);animation:shine 6s 1.5s infinite}
+  .photo .ring{position:absolute;inset:-26px;border:2px dashed rgba(242,169,0,.35);border-radius:30px;animation:spin 60s linear infinite;z-index:-1}
+  .badge{position:absolute;background:var(--surface);color:var(--ink);border-radius:14px;padding:12px 16px;box-shadow:0 12px 30px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;line-height:1.25}
+  .badge small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  .badge i{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:18px;flex:none}
+  .badge.b1{left:-34px;bottom:56px}.badge.b1 i{background:#fff3cf}
+  .badge.b2{right:-28px;top:40px}.badge.b2 i{background:#dff5e8}
+  .stars{color:var(--accent);letter-spacing:1px}
+  .scroll-cue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);color:var(--on-dark-muted);font-size:12px;letter-spacing:.15em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .scroll-cue span{width:22px;height:36px;border:2px solid currentColor;border-radius:12px;position:relative}
+  .scroll-cue span::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:8px;background:var(--accent);border-radius:2px;transform:translateX(-50%);animation:floaty 1.6s infinite}
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;gap:40px}.photo{max-width:300px;order:-1}
+    .badge.b1{left:-14px}.badge.b2{right:-14px}.scroll-cue{display:none}.stats{grid-template-columns:repeat(3,1fr);gap:14px}
+    .stats b{font-size:30px}
+  }
+  @media (max-width:420px){.badge{font-size:12px;padding:9px 11px}.badge i{width:30px;height:30px}.stats div{font-size:12px;padding-left:8px}}
 
-  /* Serviços */
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:26px;position:relative}
-  .card .ic{width:46px;height:46px;border-radius:8px;background:var(--dark);color:var(--accent);display:grid;place-items:center;margin-bottom:16px}
-  .card .ic svg{width:24px;height:24px}
-  .card h3{font-size:24px;margin-bottom:8px}
+  /* ---------- Faixa animada ---------- */
+  .marquee{background:var(--accent);color:var(--accent-ink);overflow:hidden;white-space:nowrap;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;text-transform:uppercase;padding:12px 0}
+  .marquee div{display:inline-block;animation:mq 28s linear infinite}
+  .marquee span{margin:0 26px}
+  .marquee span::before{content:"⚡ ";}
+  @keyframes mq{to{transform:translateX(-50%)}}
+
+  section{padding:96px 0}
+  .head{max-width:660px;margin-bottom:44px}
+  .head small{color:var(--label);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px}
+  .head h2{font-size:clamp(36px,5.4vw,56px);margin:8px 0 14px}
+  .head p{color:var(--muted);font-size:17px}
+  .center{text-align:center;margin-left:auto;margin-right:auto}
+
+  /* ---------- Serviços ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;position:relative;overflow:hidden;transition:transform .3s, box-shadow .3s, border-color .3s}
+  .card::before{content:"";position:absolute;left:0;top:0;height:4px;width:0;background:var(--accent);transition:width .4s}
+  .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,0,0,.12);border-color:transparent}
+  .card:hover::before{width:100%}
+  .card .ic{width:52px;height:52px;border-radius:12px;background:var(--dark);color:var(--accent);display:grid;place-items:center;margin-bottom:18px;transition:transform .4s}
+  .card:hover .ic{transform:rotate(-8deg) scale(1.08)}
+  .card .ic svg{width:26px;height:26px}
+  .card h3{font-size:25px;margin-bottom:8px}
   .card p{color:var(--muted);font-size:15px}
+  .card .pill{position:absolute;top:18px;right:18px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(242,169,0,.16);color:var(--label);padding:4px 9px;border-radius:999px}
 
-  /* Sintomas */
+  /* ---------- Currículo ---------- */
+  .cv{background:var(--dark);color:var(--on-dark);position:relative;overflow:hidden}
+  .cv .head p{color:var(--on-dark-muted)}
+  .cv .head small{color:var(--accent)}
+  .cv-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+  .timeline{position:relative;padding-left:34px}
+  .timeline::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),rgba(242,169,0,.1))}
+  .tl{position:relative;margin-bottom:30px}
+  .tl::before{content:"";position:absolute;left:-31px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--dark);border:3px solid var(--accent)}
+  .tl b{font-family:"Barlow Condensed",sans-serif;color:var(--accent);font-size:18px;letter-spacing:.04em;text-transform:uppercase}
+  .tl h3{font-size:24px;margin:2px 0 4px}
+  .tl p{color:var(--on-dark-muted);font-size:15px}
+  .skills h3{font-size:26px;margin-bottom:18px;color:var(--accent)}
+  .bar{margin-bottom:18px}
+  .bar div{display:flex;justify-content:space-between;font-size:15px;margin-bottom:7px;font-weight:600}
+  .bar div span:last-child{color:var(--on-dark-muted)}
+  .bar .track{height:9px;background:var(--dark-2);border-radius:6px;overflow:hidden}
+  .bar .fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:6px;transition:width 1.6s cubic-bezier(.2,.7,.2,1)}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+  .chips span{border:1px solid var(--dark-line);background:var(--dark-2);padding:8px 14px;border-radius:999px;font-size:14px;color:var(--on-dark)}
+  @media (max-width:900px){.cv-grid{grid-template-columns:1fr;gap:40px}}
+
+  /* ---------- Números ---------- */
+  .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .num{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px 20px;text-align:center}
+  .num b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:56px;line-height:1;color:var(--label)}
+  .num > span{color:var(--muted);font-size:15px}
+  @media (max-width:760px){.nums{grid-template-columns:1fr 1fr}.num b{font-size:44px}}
+
+  /* ---------- Depoimentos ---------- */
   .alt{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-  .symptoms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-  .sym{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
-  .sym b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:15px}
-  .sym p{font-size:15px}
-  .sym p strong{display:block}
-  .sym p span{color:var(--muted)}
+  .reviews{position:relative;max-width:820px;margin:0 auto}
+  .slides{position:relative;min-height:290px}
+  .review{position:absolute;inset:0;opacity:0;transform:translateX(40px) scale(.98);transition:opacity .6s, transform .6s;pointer-events:none;
+    background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:40px;text-align:center}
+  .review.on{opacity:1;transform:none;pointer-events:auto}
+  .review .q{font-family:Georgia,serif;font-size:70px;line-height:.6;color:var(--accent);height:34px}
+  .review p{font-size:19px;margin:14px 0 22px}
+  .review .who{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left}
+  .review .av{width:46px;height:46px;border-radius:50%;background:var(--dark);color:var(--accent);display:grid;place-items:center;font-weight:700;font-family:"Barlow Condensed",sans-serif;font-size:20px}
+  .review .who small{display:block;color:var(--muted)}
+  .dots{display:flex;justify-content:center;gap:10px;margin-top:22px}
+  .dots button{width:10px;height:10px;border-radius:999px;border:0;background:var(--line);cursor:pointer;transition:width .3s, background .3s}
+  .dots button.on{width:30px;background:var(--accent)}
+  .g-note{display:flex;justify-content:center;margin-top:26px}
+  .g-note a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;padding:12px 18px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+  @media (max-width:600px){.slides{min-height:380px}.review{padding:28px 22px}.review p{font-size:17px}}
 
-  /* Passos */
-  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
-  .step{border-top:4px solid var(--accent);background:var(--surface);border-radius:0 0 10px 10px;padding:24px;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-  .step::before{counter-increment:s;content:"0" counter(s);font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:40px;color:var(--line);display:block;line-height:1;margin-bottom:10px}
-  .step h3{font-size:22px;margin-bottom:6px}
-  .step p{color:var(--muted);font-size:15px}
-  @media (max-width:860px){.steps{grid-template-columns:1fr 1fr}}
-  @media (max-width:520px){.steps{grid-template-columns:1fr}}
-
-  /* Sobre */
-  .about{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
-  .about-box{background:var(--dark);color:var(--on-dark);border-radius:12px;padding:36px;position:relative;overflow:hidden}
-  .about-box::after{content:"";position:absolute;right:-40px;bottom:-40px;width:180px;height:180px;border:24px solid rgba(242,169,0,.18);border-radius:50%}
-  .about-box h3{font-size:30px;margin-bottom:14px;color:var(--accent)}
-  .about-box ul{list-style:none;display:grid;gap:10px;color:var(--on-dark-muted)}
-  .about-box li::before{content:"■";color:var(--accent);margin-right:10px;font-size:11px;vertical-align:2px}
-  .about p{color:var(--muted);margin-bottom:14px}
-  @media (max-width:860px){.about{grid-template-columns:1fr}}
-
-  /* FAQ */
-  details{background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-bottom:10px}
-  summary{cursor:pointer;padding:18px 20px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
-  summary::-webkit-details-marker{display:none}
-  summary::after{content:"+";font-size:22px;line-height:1;color:#b07c00}
-  details[open] summary::after{content:"–"}
-  details p{padding:0 20px 18px;color:var(--muted)}
-
-  /* Contato */
-  .contact{background:var(--dark);color:var(--on-dark)}
-  .contact .head p{color:var(--on-dark-muted)}
-  .contact .head small{color:var(--accent)!important}
-  .c-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
-  .c-info{display:grid;gap:14px}
-  .c-item{display:flex;gap:14px;align-items:flex-start;background:var(--dark-2);border:1px solid #2c3238;border-radius:10px;padding:18px}
-  .c-item svg{width:22px;height:22px;color:var(--accent);flex:none;margin-top:2px}
-  .c-item small{display:block;color:var(--on-dark-muted);font-size:13px}
-  .c-item a{text-decoration:none}
-  form{background:var(--dark-2);border:1px solid #2c3238;border-radius:10px;padding:24px;display:grid;gap:12px}
-  form h3{font-size:26px;color:var(--accent)}
-  label{font-size:14px;color:var(--on-dark-muted);display:grid;gap:6px}
-  input,select,textarea{font:inherit;color:var(--on-dark);background:#111417;border:1px solid #333a41;border-radius:6px;padding:12px;width:100%}
+  /* ---------- Orçamento ---------- */
+  .quote{background:var(--dark);color:var(--on-dark);position:relative;overflow:hidden}
+  .quote::before{content:"";position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(rgba(242,169,0,.16),transparent 65%);right:-200px;top:-200px}
+  .quote .head p{color:var(--on-dark-muted)}
+  .quote .head small{color:var(--accent)}
+  .q-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;position:relative}
+  .q-box{background:var(--dark-2);border:1px solid var(--dark-line);border-radius:16px;padding:28px}
+  .q-box h3{font-size:24px;margin-bottom:6px}
+  .q-box > p{color:var(--on-dark-muted);font-size:15px;margin-bottom:18px}
+  .step-t{display:flex;align-items:center;gap:10px;font-weight:700;margin:20px 0 12px;font-size:15px}
+  .step-t b{width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:14px}
+  .probs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+  .prob{position:relative}
+  .prob input{position:absolute;opacity:0}
+  .prob label{display:flex;gap:10px;align-items:center;padding:13px 14px;border:1.5px solid var(--dark-line);border-radius:10px;cursor:pointer;font-size:14px;transition:all .2s;background:#14171a;min-height:52px}
+  .prob label span{font-size:20px}
+  .prob input:checked + label{border-color:var(--accent);background:rgba(242,169,0,.12);transform:scale(1.02)}
+  .prob input:focus-visible + label{outline:2px solid var(--accent)}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fields .full{grid-column:1/-1}
+  label.f{font-size:14px;color:var(--on-dark-muted);display:grid;gap:6px}
+  input,select,textarea{font:inherit;color:var(--on-dark);background:#111417;border:1px solid #333a41;border-radius:8px;padding:12px;width:100%}
   input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
-  form .btn{justify-content:center;border:0;cursor:pointer}
-  .map{margin-top:28px;border-radius:10px;overflow:hidden;border:1px solid #2c3238;height:300px;background:var(--dark-2)}
-  .map iframe{width:100%;height:100%;border:0;filter:grayscale(.3)}
-  @media (max-width:860px){.c-grid{grid-template-columns:1fr}}
+  .urg{display:flex;gap:8px;flex-wrap:wrap}
+  .urg .prob label{min-height:auto;padding:9px 14px}
+  .q-box .btn{width:100%;justify-content:center;margin-top:20px;font-size:17px}
+  .err{color:#ff8a7a;font-size:14px;margin-top:10px;display:none}
+  .side{display:grid;gap:14px;align-content:start}
+  .c-item{display:flex;gap:14px;align-items:center;background:var(--dark-2);border:1px solid var(--dark-line);border-radius:14px;padding:18px;text-decoration:none;transition:border-color .2s, transform .2s}
+  a.c-item:hover{border-color:var(--accent);transform:translateX(4px)}
+  .c-item .ci{width:46px;height:46px;border-radius:12px;background:#14171a;display:grid;place-items:center;flex:none;color:var(--accent)}
+  .c-item .ci svg{width:22px;height:22px}
+  .c-item small{display:block;color:var(--on-dark-muted);font-size:13px}
+  .c-item strong{font-size:17px}
+  .c-item.wa .ci{background:var(--wa);color:#fff}
+  @media (max-width:900px){.q-grid{grid-template-columns:1fr}}
+  @media (max-width:520px){.fields{grid-template-columns:1fr}.q-box{padding:20px}.probs{grid-template-columns:1fr 1fr}}
 
-  footer{background:#0d0f11;color:var(--on-dark-muted);font-size:14px;padding:26px 0;text-align:center}
+  footer{background:#0b0d0f;color:var(--on-dark-muted);font-size:14px;padding:30px 0;text-align:center}
+  footer b{color:var(--on-dark)}
 
-  .float-wa{position:fixed;right:18px;bottom:18px;z-index:30;width:60px;height:60px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  .float-wa{position:fixed;right:18px;bottom:18px;z-index:50;width:62px;height:62px;border-radius:50%;background:var(--wa);display:grid;place-items:center;animation:pulse 2.2s infinite;transition:transform .2s}
+  .float-wa:hover{transform:scale(1.08)}
   .float-wa svg{width:32px;height:32px;color:#fff}
+  .float-wa em{position:absolute;right:74px;background:var(--surface);color:var(--ink);font-style:normal;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.2);opacity:0;transform:translateX(10px);transition:all .4s}
+  .float-wa.hint em{opacity:1;transform:none}
+  @media (max-width:520px){.float-wa em{display:none}}
 </style>
 </head>
 <body>
 
-<header>
+<header id="top">
   <div class="wrap">
-    <a href="#inicio" class="logo"><i>⚙</i><span data-c="nome">Nome da Oficina</span></a>
+    <a href="#inicio" class="logo"><i><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-bolt"/></svg></i><span data-c="nome">Nome do Profissional</span></a>
     <nav>
       <a href="#servicos">Serviços</a>
-      <a href="#como">Como funciona</a>
-      <a href="#sobre">Sobre</a>
-      <a href="#duvidas">Dúvidas</a>
-      <a href="#contato">Contato</a>
+      <a href="#curriculo">Currículo</a>
+      <a href="#depoimentos">Depoimentos</a>
+      <a href="#orcamento">Orçamento</a>
     </nav>
-    <a class="btn btn-wa top-call" data-wa href="#"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg><span>Orçamento</span></a>
+    <a class="btn btn-wa top-call" data-wa href="#"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg><span>WhatsApp</span></a>
   </div>
 </header>
 
 <main id="inicio">
+  <!-- ===== HERO ===== -->
   <section class="hero">
+    <svg class="bolt-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".25"><use href="#i-bolt-o"/></svg>
     <div class="wrap">
       <div>
-        <span class="tag">Assistência técnica especializada</span>
-        <h1>Conserto de <em>prensas hidráulicas</em> com quem entende</h1>
-        <p class="lead">Prensa vazando óleo, sem pressão ou parada? Fazemos diagnóstico, conserto, reforma e manutenção preventiva — na oficina ou no seu local. Sua produção de volta a rodar o quanto antes.</p>
-        <div class="ctas">
-          <a class="btn btn-wa" data-wa href="#"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg>Pedir orçamento no WhatsApp</a>
-          <a class="btn btn-ghost" data-tel href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-phone"/></svg>Ligar agora</a>
+        <span class="tag reveal"><i class="dot"></i>Atendendo agora · orçamento rápido</span>
+        <h1 class="reveal d1">Eletricista <em>de confiança</em> e especialista em prensas hidráulicas</h1>
+        <p class="lead reveal d2"><span data-c="anos">30</span> anos resolvendo problemas elétricos e hidráulicos em casas, comércios e indústrias. Serviço bem feito, preço justo e palavra cumprida.</p>
+        <div class="ctas reveal d3">
+          <a class="btn btn-wa" data-wa href="#"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg>Chamar no WhatsApp</a>
+          <a class="btn btn-ghost" href="#orcamento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-clip"/></svg>Pedir orçamento</a>
         </div>
-        <div class="proofs">
-          <div><b data-c="anos">20+</b>anos de experiência</div>
-          <div><b>Todas</b>as marcas e modelos</div>
-          <div><b>Garantia</b>no serviço</div>
+        <div class="stats reveal d4">
+          <div><b><span class="count" data-to-c="anos">30</span>+</b>anos de profissão</div>
+          <div><b><span class="count" data-to-c="clientes">1000</span>+</b>clientes atendidos</div>
+          <div><b>100%</b>compromisso</div>
         </div>
       </div>
-      <!-- Ilustração de prensa hidráulica -->
-      <svg class="press" viewBox="0 0 300 340" role="img" aria-label="Ilustração de uma prensa hidráulica">
-        <rect x="40" y="20" width="220" height="40" rx="4" fill="#2b3036"/>
-        <rect x="55" y="60" width="26" height="230" fill="#2b3036"/>
-        <rect x="219" y="60" width="26" height="230" fill="#2b3036"/>
-        <rect x="120" y="0" width="60" height="70" rx="4" fill="#f2a900"/>
-        <rect x="132" y="70" width="36" height="70" fill="#9aa3ac"/>
-        <rect x="95" y="140" width="110" height="22" rx="3" fill="#f2a900"/>
-        <rect x="110" y="214" width="80" height="26" rx="3" fill="#6c757d"/>
-        <rect x="40" y="240" width="220" height="30" rx="4" fill="#3a4047"/>
-        <rect x="25" y="270" width="250" height="30" rx="4" fill="#2b3036"/>
-        <g stroke="#f2a900" stroke-width="4" stroke-linecap="round"><line x1="150" y1="170" x2="150" y2="200"/><polyline points="140,190 150,202 160,190" fill="none"/></g>
-        <circle cx="255" cy="120" r="22" fill="#1f2328" stroke="#9aa3ac" stroke-width="4"/>
-        <line x1="255" y1="120" x2="267" y2="110" stroke="#f2a900" stroke-width="3" stroke-linecap="round"/>
-        <path d="M245 60 Q245 90 255 98" stroke="#9aa3ac" stroke-width="4" fill="none"/>
-        <g fill="#f2a900"><rect x="25" y="310" width="30" height="10" transform="skewX(-30)"/><rect x="85" y="310" width="30" height="10" transform="skewX(-30)"/><rect x="145" y="310" width="30" height="10" transform="skewX(-30)"/><rect x="205" y="310" width="30" height="10" transform="skewX(-30)"/><rect x="265" y="310" width="30" height="10" transform="skewX(-30)"/></g>
-      </svg>
+      <div class="photo reveal d2">
+        <div class="ring"></div>
+        <div class="frame"><img src="foto.jpg" alt="Foto do profissional"></div>
+        <div class="badge b2"><i>✅</i><div>Garantia<small>em todo serviço</small></div></div>
+        <div class="badge b1"><i>⭐</i><div><span class="stars">★★★★★</span><small>Clientes satisfeitos</small></div></div>
+      </div>
     </div>
+    <div class="scroll-cue"><span></span>role</div>
   </section>
 
-  <div class="strip"><div class="wrap">
-    <span>Orçamento sem compromisso</span><span>Atendimento no local</span><span>Peças de qualidade</span><span>Garantia no serviço</span>
+  <div class="marquee"><div>
+    <span>Instalações elétricas</span><span>Quadros de distribuição</span><span>Motores elétricos</span><span>Prensas hidráulicas</span><span>Manutenção industrial</span><span>Padrão de entrada</span><span>Iluminação</span><span>Emergências</span>
+    <span>Instalações elétricas</span><span>Quadros de distribuição</span><span>Motores elétricos</span><span>Prensas hidráulicas</span><span>Manutenção industrial</span><span>Padrão de entrada</span><span>Iluminação</span><span>Emergências</span>
   </div></div>
 
+  <!-- ===== SERVIÇOS ===== -->
   <section id="servicos">
     <div class="wrap">
-      <div class="head">
-        <small>O que fazemos</small>
+      <div class="head reveal">
+        <small>O que eu faço</small>
         <h2>Serviços</h2>
-        <p>Atendemos prensas hidráulicas de oficina, industriais, de bancada, tipo H, tipo C, viradeiras e equipamentos hidráulicos em geral.</p>
+        <p>Da tomada de casa ao painel da fábrica. Do vazamento na prensa ao motor que não liga.</p>
       </div>
       <div class="grid">
-        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-wrench"/></svg></div><h3>Conserto e diagnóstico</h3><p>Identificamos a causa da falha e consertamos de forma definitiva, sem “gambiarra”.</p></div>
-        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-drop"/></svg></div><h3>Vazamentos e vedações</h3><p>Troca de retentores, gaxetas, o-rings e kits de vedação de cilindros e válvulas.</p></div>
-        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-cyl"/></svg></div><h3>Cilindros hidráulicos</h3><p>Recuperação de haste, brunimento de camisa, recondicionamento completo.</p></div>
-        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-gauge"/></svg></div><h3>Bombas e válvulas</h3><p>Reparo de bombas, válvulas de alívio, comando e direcionais. Ajuste de pressão.</p></div>
-        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-refresh"/></svg></div><h3>Reforma completa</h3><p>Prensa antiga? Reformamos estrutura, sistema hidráulico, elétrica e pintura.</p></div>
-        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-shield"/></svg></div><h3>Manutenção preventiva</h3><p>Troca de óleo e filtros, revisão periódica e laudo — evite parada inesperada.</p></div>
+        <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-home"/></svg></div><h3>Elétrica residencial</h3><p>Instalação e reforma, tomadas, chuveiros, disjuntores, troca de fiação antiga e curto-circuito.</p></div>
+        <div class="card reveal d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-store"/></svg></div><h3>Comercial e predial</h3><p>Lojas, escritórios e condomínios: quadros, iluminação, padrão de entrada e adequações.</p></div>
+        <div class="card reveal d2"><span class="pill">Indústria</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-factory"/></svg></div><h3>Elétrica industrial</h3><p>Painéis de comando, motores trifásicos, partidas, inversores e manutenção de máquinas.</p></div>
+        <div class="card reveal"><span class="pill">Especialidade</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-press"/></svg></div><h3>Prensas hidráulicas</h3><p>Conserto, vazamentos, vedações, cilindros, bombas, válvulas e reforma completa.</p></div>
+        <div class="card reveal d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-motor"/></svg></div><h3>Motores e bombas</h3><p>Diagnóstico, ligação, troca de capacitor, rolamentos e manutenção de motores e bombas d’água.</p></div>
+        <div class="card reveal d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-shield"/></svg></div><h3>Manutenção preventiva</h3><p>Revisão periódica para evitar parada, prejuízo e risco de incêndio.</p></div>
       </div>
     </div>
   </section>
 
-  <section class="alt">
+  <!-- ===== CURRÍCULO ===== -->
+  <section id="curriculo" class="cv">
     <div class="wrap">
-      <div class="head">
-        <small>Sua prensa está assim?</small>
-        <h2>Sinais de que precisa de conserto</h2>
-        <p>Quanto antes for verificado, mais barato fica o reparo.</p>
+      <div class="head reveal">
+        <small>Trajetória</small>
+        <h2>Currículo</h2>
+        <p>Uma vida inteira dedicada à elétrica e à hidráulica — experiência que só o tempo dá.</p>
       </div>
-      <div class="symptoms">
-        <div class="sym"><b>!</b><p><strong>Vazando óleo</strong><span>No cilindro, mangueiras ou conexões.</span></p></div>
-        <div class="sym"><b>!</b><p><strong>Perdendo pressão / força</strong><span>Não chega na tonelagem ou o pistão desce sozinho.</span></p></div>
-        <div class="sym"><b>!</b><p><strong>Barulho ou vibração</strong><span>Bomba chiando, golpes ou trepidação.</span></p></div>
-        <div class="sym"><b>!</b><p><strong>Movimento lento ou travando</strong><span>Haste sobe/desce devagar ou para no meio.</span></p></div>
-        <div class="sym"><b>!</b><p><strong>Óleo esquentando</strong><span>Superaquecimento durante o uso.</span></p></div>
-        <div class="sym"><b>!</b><p><strong>Não liga / falha elétrica</strong><span>Motor, comando ou botoeira com defeito.</span></p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="como">
-    <div class="wrap">
-      <div class="head">
-        <small>Simples e rápido</small>
-        <h2>Como funciona</h2>
-      </div>
-      <div class="steps">
-        <div class="step"><h3>Chame no WhatsApp</h3><p>Mande fotos ou vídeo da prensa e conte o problema.</p></div>
-        <div class="step"><h3>Avaliação</h3><p>Avaliamos na oficina ou vamos até você.</p></div>
-        <div class="step"><h3>Orçamento</h3><p>Você recebe o valor e o prazo antes de qualquer serviço.</p></div>
-        <div class="step"><h3>Conserto e entrega</h3><p>Prensa testada, funcionando e com garantia.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="sobre" class="alt">
-    <div class="wrap about">
-      <div>
-        <div class="head" style="margin-bottom:20px">
-          <small>Quem somos</small>
-          <h2>Experiência de quem vive a hidráulica</h2>
+      <div class="cv-grid">
+        <div class="timeline" id="timeline"></div>
+        <div class="skills reveal d2">
+          <h3>Especialidades</h3>
+          <div id="bars"></div>
+          <div class="chips" id="chips"></div>
         </div>
-        <p><span data-c="nome">Nome da Oficina</span> é uma oficina especializada em prensas hidráulicas, com <span data-c="anos">20+</span> anos de experiência atendendo indústrias, metalúrgicas, oficinas mecânicas, borracharias e serralherias.</p>
-        <p>Trabalho honesto, feito por quem conhece cada parte da máquina: explicamos o problema, passamos o orçamento antes e só fazemos o que for necessário.</p>
-      </div>
-      <div class="about-box">
-        <h3>Atendemos</h3>
-        <ul>
-          <li>Indústrias e metalúrgicas</li>
-          <li>Oficinas mecânicas e retíficas</li>
-          <li>Borracharias e auto centers</li>
-          <li>Serralherias e caldeirarias</li>
-          <li>Gráficas, estamparias e marcenarias</li>
-        </ul>
       </div>
     </div>
   </section>
 
-  <section id="duvidas">
-    <div class="wrap" style="max-width:820px">
-      <div class="head">
-        <small>Perguntas frequentes</small>
-        <h2>Dúvidas</h2>
-      </div>
-      <details><summary>Vocês atendem no local?</summary><p>Sim. Dependendo do porte da prensa e da distância, fazemos o atendimento na sua empresa. Para equipamentos menores, você também pode trazer até a oficina.</p></details>
-      <details><summary>O orçamento é cobrado?</summary><p>O orçamento é sem compromisso. Mande fotos e vídeos pelo WhatsApp para uma primeira avaliação.</p></details>
-      <details><summary>Trabalham com quais marcas?</summary><p>Todas as marcas e modelos de prensas hidráulicas — nacionais e importadas, manuais e motorizadas.</p></details>
-      <details><summary>O serviço tem garantia?</summary><p>Sim, todo serviço realizado tem garantia. O prazo é informado junto com o orçamento.</p></details>
-      <details><summary>Quanto tempo demora o conserto?</summary><p>Depende do defeito e da disponibilidade de peças. Muitos reparos de vedação são feitos no mesmo dia ou em poucos dias.</p></details>
+  <!-- ===== NÚMEROS ===== -->
+  <section style="padding:70px 0">
+    <div class="wrap nums">
+      <div class="num reveal"><b><span class="count" data-to-c="anos">30</span>+</b><span>anos de experiência</span></div>
+      <div class="num reveal d1"><b><span class="count" data-to-c="clientes">1000</span>+</b><span>clientes atendidos</span></div>
+      <div class="num reveal d2"><b><span class="count" data-to-c="prensas">500</span>+</b><span>prensas consertadas</span></div>
+      <div class="num reveal d3"><b>24h</b><span>atendimento de emergência</span></div>
     </div>
   </section>
 
-  <section id="contato" class="contact">
+  <!-- ===== DEPOIMENTOS ===== -->
+  <section id="depoimentos" class="alt">
     <div class="wrap">
-      <div class="head">
-        <small>Fale com a gente</small>
-        <h2>Peça seu orçamento</h2>
-        <p>Resposta rápida pelo WhatsApp.</p>
+      <div class="head center reveal">
+        <small>Quem já contratou</small>
+        <h2>O que dizem os clientes</h2>
       </div>
-      <div class="c-grid">
-        <div class="c-info">
-          <div class="c-item"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg><div><small>WhatsApp</small><a data-wa href="#" data-c="telefone">(00) 00000-0000</a></div></div>
-          <div class="c-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-phone"/></svg><div><small>Telefone</small><a data-tel href="#" data-c="telefone">(00) 00000-0000</a></div></div>
-          <div class="c-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-pin"/></svg><div><small>Endereço</small><a data-maps href="#" target="_blank" rel="noopener" data-c="endereco">Rua Exemplo, 123 – Bairro, Cidade – UF</a></div></div>
-          <div class="c-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-clock"/></svg><div><small>Horário</small><span data-c="horario">Seg a Sex: 8h às 18h · Sáb: 8h às 12h</span></div></div>
-        </div>
-        <form id="f">
-          <h3>Orçamento rápido</h3>
-          <label>Seu nome<input name="nome" required placeholder="Ex.: João"></label>
-          <label>Empresa / cidade<input name="empresa" placeholder="Opcional"></label>
-          <label>Tipo de serviço
-            <select name="servico">
-              <option>Conserto / diagnóstico</option><option>Vazamento / vedações</option><option>Cilindro hidráulico</option><option>Bomba ou válvula</option><option>Reforma completa</option><option>Manutenção preventiva</option><option>Outro</option>
-            </select>
-          </label>
-          <label>Descreva o problema<textarea name="msg" rows="3" placeholder="Marca, capacidade (toneladas) e o que está acontecendo"></textarea></label>
-          <button class="btn btn-wa" type="submit"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg>Enviar pelo WhatsApp</button>
+      <div class="reviews reveal d1">
+        <div class="slides" id="slides"></div>
+        <div class="dots" id="dots"></div>
+        <div class="g-note"><a id="g-link" href="#" target="_blank" rel="noopener"><span class="stars">★★★★★</span> Ver avaliações no Google</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ORÇAMENTO ===== -->
+  <section id="orcamento" class="quote">
+    <div class="wrap">
+      <div class="head reveal">
+        <small>Orçamento sem compromisso</small>
+        <h2>Qual é o problema?</h2>
+        <p>Marque o que está acontecendo, preencha rapidinho e a mensagem chega pronta no meu WhatsApp.</p>
+      </div>
+      <div class="q-grid">
+        <form class="q-box reveal" id="f" novalidate>
+          <div class="step-t"><b>1</b>O que está acontecendo? <span style="color:var(--on-dark-muted);font-weight:500">(pode marcar mais de um)</span></div>
+          <div class="probs" id="probs"></div>
+
+          <div class="step-t"><b>2</b>Qual a urgência?</div>
+          <div class="urg">
+            <div class="prob"><input type="radio" name="urg" id="u1" value="Urgente (hoje)"><label for="u1">🚨 Urgente</label></div>
+            <div class="prob"><input type="radio" name="urg" id="u2" value="Nesta semana" checked><label for="u2">📅 Esta semana</label></div>
+            <div class="prob"><input type="radio" name="urg" id="u3" value="Sem pressa, só orçamento"><label for="u3">💬 Só orçamento</label></div>
+          </div>
+
+          <div class="step-t"><b>3</b>Seus dados</div>
+          <div class="fields">
+            <label class="f">Seu nome<input name="nome" placeholder="Ex.: Maria"></label>
+            <label class="f">Bairro / cidade<input name="local" placeholder="Ex.: Centro"></label>
+            <label class="f full">Conte mais (opcional)<textarea name="msg" rows="3" placeholder="Ex.: o disjuntor desarma quando ligo o chuveiro"></textarea></label>
+          </div>
+          <p class="err" id="err">Marque pelo menos um problema e escreva seu nome 🙂</p>
+          <button class="btn btn-wa" type="submit"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg>Enviar pedido pelo WhatsApp</button>
         </form>
+
+        <div class="side">
+          <a class="c-item wa reveal d1" data-wa href="#"><div class="ci"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg></div><div><small>WhatsApp</small><strong data-c="telefone">(00) 00000-0000</strong></div></a>
+          <a class="c-item reveal d2" data-tel href="#"><div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-phone"/></svg></div><div><small>Ligar</small><strong data-c="telefone">(00) 00000-0000</strong></div></a>
+          <a class="c-item reveal d3" data-maps href="#" target="_blank" rel="noopener"><div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-pin"/></svg></div><div><small>Região de atendimento</small><strong data-c="cidade">Sua cidade e região</strong></div></a>
+          <div class="c-item reveal d4"><div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-clock"/></svg></div><div><small>Horário</small><strong data-c="horario">Seg a Sáb · 7h às 19h</strong></div></div>
+        </div>
       </div>
-      <div class="map"><iframe id="mapa" loading="lazy" title="Mapa da oficina" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
     </div>
   </section>
 </main>
 
-<footer>© <span id="ano"></span> <span data-c="nome">Nome da Oficina</span> · Conserto e manutenção de prensas hidráulicas</footer>
+<footer><b data-c="nome">Nome do Profissional</b> · Eletricista e técnico em prensas hidráulicas<br>© <span id="ano"></span> · Feito com carinho pela família ❤️</footer>
 
-<a class="float-wa" data-wa href="#" aria-label="Falar no WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg></a>
+<a class="float-wa" id="fwa" data-wa href="#" aria-label="Falar no WhatsApp"><em>Precisa de um eletricista? 👋</em><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg></a>
 
 <!-- Ícones -->
 <svg width="0" height="0" style="position:absolute">
   <symbol id="i-wa" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+  <symbol id="i-bolt-o" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></symbol>
-  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.8 3.8Z"/></symbol>
-  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.7s-6 6.3-6 11a6 6 0 0 0 12 0c0-4.7-6-11-6-11Z"/></symbol>
-  <symbol id="i-cyl" viewBox="0 0 24 24"><rect x="3" y="8" width="12" height="8" rx="1"/><path d="M15 12h6M21 9v6M6 8V6M12 8V6"/></symbol>
-  <symbol id="i-gauge" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M12 5V3"/></symbol>
-  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10H3V11Z"/><path d="m13 11-3 4h4l-3 4"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9h18l-2-5H5L3 9Zm1 0v11h16V9M9 20v-6h6v6"/></symbol>
+  <symbol id="i-factory" viewBox="0 0 24 24"><path d="M2 20V9l6 4V9l6 4V4h6v16H2Z"/><path d="M6 17h2M11 17h2M16 17h2"/></symbol>
+  <symbol id="i-press" viewBox="0 0 24 24"><path d="M4 3h16v3H4zM6 6v15M18 6v15M3 21h18M10 6v5h4V6M8 11h8v2H8zM9 17h6v2H9z"/></symbol>
+  <symbol id="i-motor" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 12h5M6 7V5M13 7V5M7 11v2M10 11v2M13 11v2"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
 </svg>
 
 <script>
-/* =========================================================
-   DADOS DA OFICINA — troque só aqui e o site inteiro atualiza
-   ========================================================= */
+/* =================================================================
+   DADOS DO SITE — troque só aqui e o site inteiro atualiza sozinho
+   ================================================================= */
 const CONFIG = {
-  nome:     "Nome da Oficina",
-  telefone: "(00) 00000-0000",          // aparece no site
-  whatsapp: "5500000000000",            // só números: 55 + DDD + número
-  endereco: "Rua Exemplo, 123 – Bairro, Cidade – UF",
-  horario:  "Seg a Sex: 8h às 18h · Sáb: 8h às 12h",
-  anos:     "20+",
-  mensagem: "Olá! Vi o site e gostaria de um orçamento para conserto de prensa hidráulica."
+  nome:      "Nome do Profissional",
+  telefone:  "(00) 00000-0000",        // como aparece no site
+  whatsapp:  "5500000000000",          // só números: 55 + DDD + número
+  cidade:    "Sua cidade e região",
+  horario:   "Seg a Sáb · 7h às 19h",
+  anos:      30,                       // anos de profissão
+  clientes:  1000,                     // clientes atendidos (aprox.)
+  prensas:   500,                      // prensas consertadas (aprox.)
+  googleUrl: "https://share.google/SxDDI34HjKOMyG7fU",
+  mensagem:  "Olá! Vi seu site e gostaria de um orçamento.",
+
+  // Currículo (linha do tempo) — edite à vontade
+  curriculo: [
+    { quando: "Início",     titulo: "Formação em eletricidade",          texto: "Curso técnico e primeiros anos como ajudante, aprendendo na prática com os melhores." },
+    { quando: "Indústria",  titulo: "Eletricista industrial",            texto: "Manutenção de máquinas, painéis de comando e motores em fábricas da região." },
+    { quando: "Hidráulica", titulo: "Especialista em prensas hidráulicas", texto: "Conserto e reforma de prensas de oficinas, metalúrgicas e indústrias." },
+    { quando: "Hoje",       titulo: "Profissional autônomo",             texto: "Atendimento próprio para residências, comércios e indústrias, com garantia." }
+  ],
+  especialidades: [
+    ["Elétrica residencial e predial", 98],
+    ["Elétrica industrial e comandos", 95],
+    ["Prensas hidráulicas", 97],
+    ["Motores e bombas", 92]
+  ],
+  certificados: ["Segurança em eletricidade", "Comandos elétricos", "Hidráulica industrial", "Instalações prediais"],
+
+  // Depoimentos — substitua pelos comentários reais do Google antes de divulgar
+  depoimentos: [
+    { nome: "Cliente 1", tipo: "Residência", texto: "Exemplo de depoimento: resolveu o problema elétrico da minha casa no mesmo dia, explicou tudo e cobrou o justo." },
+    { nome: "Cliente 2", tipo: "Metalúrgica", texto: "Exemplo de depoimento: nossa prensa estava parada e ele deixou funcionando como nova. Recomendo muito." },
+    { nome: "Cliente 3", tipo: "Comércio",    texto: "Exemplo de depoimento: profissional pontual, caprichoso e de confiança. Já chamei várias vezes." }
+  ],
+
+  // Opções de problema no orçamento
+  problemas: [
+    ["⚡", "Falta de energia"], ["🔌", "Tomada / interruptor"], ["🚿", "Chuveiro"], ["🔥", "Disjuntor desarmando"],
+    ["💡", "Iluminação"], ["🏠", "Instalação nova / reforma"], ["⚙️", "Motor / bomba"], ["🏭", "Painel / máquina industrial"],
+    ["🛢️", "Prensa vazando óleo"], ["📉", "Prensa sem pressão"], ["🔧", "Manutenção preventiva"], ["❓", "Outro problema"]
+  ]
 };
-/* ========================================================= */
+/* ================================================================= */
 
-document.querySelectorAll("[data-c]").forEach(el => { const v = CONFIG[el.dataset.c]; if (v) el.textContent = v; });
-const wa = (txt) => "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(txt);
-document.querySelectorAll("[data-wa]").forEach(a => { a.href = wa(CONFIG.mensagem); a.target = "_blank"; a.rel = "noopener"; });
-document.querySelectorAll("[data-tel]").forEach(a => a.href = "tel:+" + CONFIG.whatsapp);
-const mapsQ = encodeURIComponent(CONFIG.endereco);
-document.querySelectorAll("[data-maps]").forEach(a => a.href = "https://www.google.com/maps/search/?api=1&query=" + mapsQ);
-document.getElementById("mapa").src = "https://www.google.com/maps?q=" + mapsQ + "&output=embed";
-document.getElementById("ano").textContent = new Date().getFullYear();
-document.title = CONFIG.nome + " · Conserto de Prensas Hidráulicas";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+$$("[data-c]").forEach(el => { const v = CONFIG[el.dataset.c]; if (v !== undefined) el.textContent = v; });
+$$("[data-to-c]").forEach(el => el.dataset.to = CONFIG[el.dataset.toC]);
+const wa = t => "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(t);
+$$("[data-wa]").forEach(a => { a.href = wa(CONFIG.mensagem); a.target = "_blank"; a.rel = "noopener"; });
+$$("[data-tel]").forEach(a => a.href = "tel:+" + CONFIG.whatsapp);
+$$("[data-maps]").forEach(a => a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(CONFIG.cidade));
+$("#g-link").href = CONFIG.googleUrl;
+$("#ano").textContent = new Date().getFullYear();
+document.title = CONFIG.nome + " · Eletricista e Prensas Hidráulicas";
 
-document.getElementById("f").addEventListener("submit", e => {
+// Currículo
+$("#timeline").innerHTML = CONFIG.curriculo.map((c, i) =>
+  `<div class="tl reveal d${Math.min(i + 1, 5)}"><b>${c.quando}</b><h3>${c.titulo}</h3><p>${c.texto}</p></div>`).join("");
+$("#bars").innerHTML = CONFIG.especialidades.map(([n, v]) =>
+  `<div class="bar"><div><span>${n}</span><span>${v}%</span></div><div class="track"><div class="fill" data-w="${v}"></div></div></div>`).join("");
+$("#chips").innerHTML = CONFIG.certificados.map(c => `<span>🎓 ${c}</span>`).join("");
+
+// Depoimentos (carrossel)
+const ini = n => n.split(" ").map(p => p[0]).slice(0, 2).join("").toUpperCase();
+$("#slides").innerHTML = CONFIG.depoimentos.map((d, i) =>
+  `<div class="review${i ? "" : " on"}"><div class="q">“</div><div class="stars">★★★★★</div><p>${d.texto}</p>
+   <div class="who"><div class="av">${ini(d.nome)}</div><div><strong>${d.nome}</strong><small>${d.tipo}</small></div></div></div>`).join("");
+$("#dots").innerHTML = CONFIG.depoimentos.map((_, i) => `<button aria-label="Depoimento ${i + 1}"${i ? "" : ' class="on"'}></button>`).join("");
+let cur = 0, timer;
+const go = i => { cur = (i + CONFIG.depoimentos.length) % CONFIG.depoimentos.length;
+  $$(".review").forEach((r, k) => r.classList.toggle("on", k === cur));
+  $$("#dots button").forEach((b, k) => b.classList.toggle("on", k === cur)); };
+const auto = () => { clearInterval(timer); timer = setInterval(() => go(cur + 1), 5500); };
+$$("#dots button").forEach((b, i) => b.onclick = () => { go(i); auto(); });
+auto();
+
+// Problemas (orçamento)
+$("#probs").innerHTML = CONFIG.problemas.map(([e, t], i) =>
+  `<div class="prob"><input type="checkbox" id="p${i}" value="${t}"><label for="p${i}"><span>${e}</span>${t}</label></div>`).join("");
+$("#f").addEventListener("submit", e => {
   e.preventDefault();
-  const d = new FormData(e.target);
-  const txt = `Olá! Meu nome é ${d.get("nome")}${d.get("empresa") ? " (" + d.get("empresa") + ")" : ""}.\n` +
-              `Serviço: ${d.get("servico")}\n` + (d.get("msg") ? `Problema: ${d.get("msg")}` : "");
+  const f = e.target, probs = $$("#probs input:checked").map(i => i.value), nome = f.nome.value.trim();
+  if (!probs.length || !nome) { $("#err").style.display = "block"; return; }
+  $("#err").style.display = "none";
+  const txt = `Olá! Meu nome é ${nome}${f.local.value.trim() ? ", sou de " + f.local.value.trim() : ""}.\n` +
+    `Gostaria de um orçamento.\n\n*Problema:* ${probs.join(", ")}\n*Urgência:* ${f.querySelector("[name=urg]:checked").value}` +
+    (f.msg.value.trim() ? `\n*Detalhes:* ${f.msg.value.trim()}` : "");
   window.open(wa(txt), "_blank", "noopener");
 });
+
+// Animações ao rolar
+const counted = new WeakSet();
+const countUp = el => { if (counted.has(el)) return; counted.add(el);
+  const to = +el.dataset.to, t0 = performance.now(), dur = 1800;
+  const step = t => { const p = Math.min((t - t0) / dur, 1); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))).toLocaleString("pt-BR"); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step); };
+const io = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return;
+  const el = en.target; el.classList.add("in");
+  $$(".count", el).forEach(countUp); if (el.classList.contains("count")) countUp(el);
+  $$(".fill", el).forEach(f => f.style.width = f.dataset.w + "%");
+  io.unobserve(el); }), { threshold: .15 });
+$$(".reveal, .count").forEach(el => io.observe(el));
+
+// Topo fica sólido ao rolar + balão do WhatsApp
+const hdr = $("#top"); const onS = () => hdr.classList.toggle("solid", scrollY > 30); onS(); addEventListener("scroll", onS, { passive: true });
+setTimeout(() => { $("#fwa").classList.add("hint"); setTimeout(() => $("#fwa").classList.remove("hint"), 6000); }, 4000);
 </script>
 </body>
 </html>
