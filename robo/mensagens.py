@@ -1,6 +1,7 @@
 """Gerador de mensagens comerciais por modelos (sem IA). Só usa dados confirmados do produto."""
 import html
 import random
+from urllib.parse import quote
 
 EMOJIS = [
     (("fone", "headset", "caixa de som", "earbud", "jbl"), "🎧"),
@@ -33,13 +34,17 @@ def emoji(titulo: str) -> str:
     return "🛍️"
 
 
-def gerar(p: dict, link: str, semente=None, limite=1024) -> str:
+def gerar(p: dict, link: str, semente=None, limite=1024, com_descricao=True) -> str:
     """Texto em HTML (Telegram). Preço anterior só aparece quando confirmado (plataforma ou histórico próprio)."""
     rnd = random.Random(semente if semente is not None else p.get("id"))
     titulo = html.escape((p.get("titulo") or "").strip())
     if len(titulo) > 140:
         titulo = titulo[:137].rsplit(" ", 1)[0] + "…"
-    linhas = [f"<b>{rnd.choice(ABERTURAS)}</b>", "", f"{emoji(p.get('titulo'))} <b>{titulo}</b>", ""]
+    linhas = [f"<b>{rnd.choice(ABERTURAS)}</b>", "", f"{emoji(p.get('titulo'))} <b>{titulo}</b>"]
+    descr = html.escape((p.get("descricao") or "").strip()) if com_descricao else ""
+    if descr:
+        linhas.append(f"<i>{descr}</i>")
+    linhas.append("")
     preco, orig = p.get("preco"), p.get("preco_original")
     desc = p.get("desconto_pct") or 0
     variacao = (p.get("preco_max") or 0) > (preco or 0) * 1.01
@@ -58,12 +63,40 @@ def gerar(p: dict, link: str, semente=None, limite=1024) -> str:
         linhas.append(f"⭐ {p['avaliacao']:.1f}" + (f" ({p['num_avaliacoes']} avaliações)" if p.get("num_avaliacoes") else ""))
     if p.get("vendas") and p["vendas"] >= 50:
         linhas.append(f"📦 +{p['vendas']} vendidos")
+    if p.get("reputacao_vendedor") == "loja_oficial":
+        linhas.append("🏪 Loja oficial")
     linhas += ["", f"<b>{rnd.choice(CHAMADAS)}</b>", html.escape(link), "",
                f"<i>🏷️ {PLATAFORMA.get(p.get('plataforma'), '')} • #publi link de afiliado. Preço e disponibilidade sujeitos a alterações.</i>"]
     texto = "\n".join(linhas)
-    if len(texto) > limite:  # legenda de foto no Telegram: 1024 caracteres
+    if len(texto) > limite and descr:  # legenda de foto no Telegram: 1024 caracteres -> tira a descrição primeiro
+        return gerar(p, link, semente, limite, com_descricao=False)
+    if len(texto) > limite:
         texto = texto.replace(f"<b>{titulo}</b>", f"<b>{titulo[:60]}…</b>")
     return texto
+
+
+def whatsapp(p: dict, link: str, semente=None) -> str:
+    """Texto pronto para colar no WhatsApp (formatação *negrito* ~riscado~ _itálico_)."""
+    return texto_simples(gerar(p, link, semente, limite=4000))
+
+
+def url_whatsapp(texto: str, limite=1900) -> str:
+    """Link oficial de compartilhamento (wa.me): abre o WhatsApp para VOCÊ escolher o grupo/contato."""
+    linhas = texto.split("\n")
+    opcionais = ("⭐", "📦", "🏪", "🚚", "_")  # destaques/descrição: saem primeiro; link e aviso #publi ficam
+    while len(quote("\n".join(linhas))) > limite:
+        idx = next((i for i, l in enumerate(linhas) if l.startswith(opcionais) and "#publi" not in l), None)
+        if idx is None:
+            break
+        linhas.pop(idx)
+    return "https://wa.me/?text=" + quote("\n".join(linhas))
+
+
+def botoes(p: dict, link: str) -> list:
+    """Teclado do Telegram: compartilhar no WhatsApp, abrir oferta, copiar link."""
+    curto = texto_simples(gerar(p, link, semente=p.get("id"), com_descricao=False))
+    return [[{"text": "📲 Compartilhar no WhatsApp", "url": url_whatsapp(curto)}],
+            [{"text": "🛒 Abrir oferta", "url": link}, {"text": "📋 Copiar link", "copy_text": {"text": link[:256]}}]]
 
 
 def texto_simples(msg_html: str) -> str:

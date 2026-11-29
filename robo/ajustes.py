@@ -3,6 +3,13 @@ from . import db
 
 PADRAO = {
     "robo_ligado": False,
+    # Modo assistente pessoal: envia SOMENTE para o seu chat privado no Telegram e prepara o conteúdo
+    # para você compartilhar manualmente no WhatsApp. Nunca publica direto em grupos.
+    # Desligue para voltar ao modo de publicação em grupos/canais (funcionalidade original).
+    "modo_assistente": True,
+    "categorias_ativas": [],          # vazio = todas (ver motor.TERMOS)
+    "max_ofertas_dia": 0,             # por canal; 0 = sem limite
+    "incluir_descricao": True,
     "shopee_ativo": True,
     "ml_ativo": True,
     "modo": "automatico",            # "automatico" | "manual" (aprovação manual)

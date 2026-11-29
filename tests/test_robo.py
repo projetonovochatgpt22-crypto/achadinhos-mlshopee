@@ -85,6 +85,7 @@ def test_nao_republica_sem_melhora_e_republica_com_queda():
 
 
 def test_duplicata_por_titulo():
+    ajustes.salvar({"modo_assistente": False})  # modo original: publicação em grupo
     from robo.motor import motor
     db.execute("INSERT INTO canais(tipo,nome,destino) VALUES('telegram','g','-100')")
     r = analise.registrar(oferta())
@@ -101,6 +102,7 @@ def test_mensagem_sem_dados_inventados():
 
 
 def test_fluxo_publicacao(monkeypatch):
+    ajustes.salvar({"modo_assistente": False})  # modo original: publicação em grupo
     from robo import motor as mmod
     db.execute("INSERT INTO canais(tipo,nome,destino,campanha) VALUES('telegram','g','-100','g1')")
     r = analise.registrar(oferta())
@@ -113,7 +115,7 @@ def test_fluxo_publicacao(monkeypatch):
     async def fake_valida(link):
         return True
 
-    async def fake_envio(chat, txt, img):
+    async def fake_envio(chat, txt, img, botoes=None):
         enviados.append((chat, txt))
         return "55"
     monkeypatch.setattr(shopee, "gerar_link", fake_link)
@@ -128,6 +130,7 @@ def test_fluxo_publicacao(monkeypatch):
 
 
 def test_publicacao_bloqueada_sem_link_confirmado():
+    ajustes.salvar({"modo_assistente": False})  # modo original: publicação em grupo
     from robo import motor as mmod
     db.execute("INSERT INTO canais(tipo,nome,destino) VALUES('telegram','g','-100')")
     r = analise.registrar(oferta(plataforma="mercadolivre", item_id="MLB1"))

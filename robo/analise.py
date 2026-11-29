@@ -135,7 +135,9 @@ def registrar(oferta: dict, aj: dict | None = None) -> dict:
         if dup and ch:
             status, motivo = "descartado", "produto equivalente já na fila/publicado"
 
-    extra = {k: oferta.get(k) for k in ("preco_max", "offer_link", "shop_id", "desconto_efetivo", "condicao") if oferta.get(k) is not None}
+    extra = {k: oferta.get(k) for k in ("preco_max", "offer_link", "shop_id", "desconto_efetivo", "condicao", "descricao") if oferta.get(k) is not None}
+    if atual and atual.get("extra"):  # preserva dados já obtidos (ex.: descrição) entre pesquisas
+        extra = {**json.loads(atual["extra"]), **extra}
     vals = {k: oferta.get(k) for k in CAMPOS}
     vals.update(pontuacao=oferta["pontuacao"], status=status, motivo=motivo, ultimo_visto=agora, atualizado_em=agora,
                 desconto_real_pct=oferta["desconto_efetivo"], extra=json.dumps(extra), chave_titulo=chave_titulo(oferta["titulo"]))

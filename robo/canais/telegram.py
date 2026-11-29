@@ -27,10 +27,12 @@ async def chamar(metodo: str, dados: dict) -> dict:
     return j["result"]
 
 
-async def enviar(chat_id: str, texto_html: str, imagem: str | None) -> str:
+async def enviar(chat_id: str, texto_html: str, imagem: str | None, botoes: list | None = None) -> str:
+    extra = {"reply_markup": {"inline_keyboard": botoes}} if botoes else {}
     if imagem:
         try:
-            r = await chamar("sendPhoto", {"chat_id": chat_id, "photo": imagem, "caption": texto_html, "parse_mode": "HTML"})
+            r = await chamar("sendPhoto", {"chat_id": chat_id, "photo": imagem, "caption": texto_html,
+                                           "parse_mode": "HTML", **extra})
             return str(r.get("message_id"))
         except CanalErro as e:
             # imagem rejeitada pelo Telegram -> envia só texto (mantém a publicação)
@@ -38,7 +40,7 @@ async def enviar(chat_id: str, texto_html: str, imagem: str | None) -> str:
             if not e.repetir or not any(t in msg for t in ("photo", "image", "file", "wrong type")):
                 raise
     r = await chamar("sendMessage", {"chat_id": chat_id, "text": texto_html, "parse_mode": "HTML",
-                                     "link_preview_options": {"is_disabled": False}})
+                                     "link_preview_options": {"is_disabled": False}, **extra})
     return str(r.get("message_id"))
 
 
@@ -49,3 +51,15 @@ async def testar(chat_id: str | None = None) -> dict:
         chat = await chamar("getChat", {"chat_id": chat_id})
         det += f" Chat '{chat.get('title') or chat.get('username')}' acessível."
     return {"ok": True, "detalhe": det}
+
+
+async def chats_privados() -> list[dict]:
+    """Lista quem mandou mensagem ao bot em conversa privada (para descobrir SEU chat_id).
+    Basta enviar /start ao bot no Telegram e clicar em "Detectar" no painel."""
+    vistos = {}
+    for u in await chamar("getUpdates", {"limit": 100, "allowed_updates": ["message"]}):
+        chat = (u.get("message") or {}).get("chat") or {}
+        if chat.get("type") == "private":
+            nome = " ".join(x for x in (chat.get("first_name"), chat.get("last_name")) if x)
+            vistos[chat["id"]] = {"chat_id": str(chat["id"]), "nome": nome or chat.get("username") or "", "usuario": chat.get("username")}
+    return list(vistos.values())
