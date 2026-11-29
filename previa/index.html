@@ -1,0 +1,288 @@
+<!doctype html>
+<!-- Prévia estática do painel (dados fictícios). Gerada a partir de conteudo.html; não faz parte do robô. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Prévia Achadinhos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#ee4d2d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: coluna única de celular (máx. 560px), cabeçalho fixo, filtros, feed de cards de produto. */
+:root{
+  --bg:#f4f5f7; --surface:#ffffff; --surface-2:#f0f1f4; --fg:#1b2030; --muted:#667085; --line:#e2e5ea;
+  --accent:#ee4d2d; --accent-fg:#ffffff; --accent-soft:#fdebe7;
+  --ok:#15803d; --ok-soft:#e3f4e8; --warn:#b45309; --warn-soft:#fdf0dc; --bad:#c2410c; --bad-soft:#fde8e1;
+  --shopee:#ee4d2d; --ml:#2d3277; --ml-soft:#fff6b3;
+  --demo:#5b21b6; --demo-soft:#efe7fd;
+  --font-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --font-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1218; --surface:#181c25; --surface-2:#202533; --fg:#e8eaf0; --muted:#9aa3b5; --line:#2a3040;
+  --accent:#ff6a4a; --accent-fg:#1a0d09; --accent-soft:#3a1d16;
+  --ok:#4ade80; --ok-soft:#12301f; --warn:#fbbf24; --warn-soft:#352812; --bad:#fb8a6b; --bad-soft:#3a1d16;
+  --shopee:#ff6a4a; --ml:#9fa6ff; --ml-soft:#2b2a10; --demo:#c4a7ff; --demo-soft:#2a2045; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1218; --surface:#181c25; --surface-2:#202533; --fg:#e8eaf0; --muted:#9aa3b5; --line:#2a3040;
+  --accent:#ff6a4a; --accent-fg:#1a0d09; --accent-soft:#3a1d16;
+  --ok:#4ade80; --ok-soft:#12301f; --warn:#fbbf24; --warn-soft:#352812; --bad:#fb8a6b; --bad-soft:#3a1d16;
+  --shopee:#ff6a4a; --ml:#9fa6ff; --ml-soft:#2b2a10; --demo:#c4a7ff; --demo-soft:#2a2045; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 32px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.demo{display:flex;gap:10px;align-items:flex-start;background:var(--demo-soft);color:var(--demo);border-radius:var(--r);padding:10px 12px;margin-top:12px;font-size:13px}
+.demo b{font-weight:700}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.topin{max-width:560px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center;flex:none}
+.brand h1{font-family:var(--font-display);font-size:18px;margin:0;line-height:1.1;text-wrap:balance}
+.brand small{display:block;color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:10px -4px 0;padding:0 4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:none;padding:9px 12px;border-bottom:2px solid transparent;color:var(--muted);white-space:nowrap;font-weight:500}
+.tab[aria-current="page"]{color:var(--fg);border-color:var(--accent);font-weight:700}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.status{margin-top:14px;display:grid;gap:10px}
+.sline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+.sw{position:relative;width:52px;height:30px;border-radius:99px;border:0;background:var(--line);flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px #0003;transition:transform .2s}
+.sw[aria-checked="true"]{background:var(--ok)}
+.sw[aria-checked="true"]::after{transform:translateX(22px)}
+.runs{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.runs b{font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--surface-2);border-radius:10px;padding:8px 10px}
+.kpi strong{display:block;font-family:var(--font-display);font-size:19px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:11.5px;color:var(--muted)}
+.filters{margin-top:14px;display:grid;gap:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 13px;white-space:nowrap;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip .n{opacity:.6;margin-left:4px;font-variant-numeric:tabular-nums}
+.row2{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.field{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;min-width:0}
+.feed{margin-top:12px;display:grid;gap:12px}
+.prod{display:grid;gap:12px}
+.ptop{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:start}
+.foto{width:104px;height:104px;border-radius:12px;display:grid;place-items:center;max-width:100%}
+.foto svg{width:64px;height:64px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 8px;font-weight:600;font-size:12px}
+.p-shopee{background:var(--accent-soft);color:var(--shopee)}
+.p-ml{background:var(--ml-soft);color:var(--ml)}
+.s-ok{background:var(--ok-soft);color:var(--ok)}
+.s-warn{background:var(--warn-soft);color:var(--warn)}
+.s-bad{background:var(--bad-soft);color:var(--bad)}
+.nota{color:var(--muted);font-variant-numeric:tabular-nums}
+.ptit{font-weight:600;margin:6px 0 4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
+.precos{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.preco{font-family:var(--font-display);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.de{color:var(--muted);text-decoration:line-through;font-size:13px}
+.off{background:var(--ok);color:var(--surface);border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
+.det{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--muted)}
+.det b{color:var(--fg);font-weight:600}
+.com{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:13px}
+.com strong{font-variant-numeric:tabular-nums}
+.motivo{font-size:13px;color:var(--bad)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px;font-weight:600;font-size:14px;text-align:center}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.full{grid-column:1/-1}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.hist{border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:8px}
+.hist svg{width:100%;height:56px;display:block;color:var(--accent)}
+.ev{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.ev li{list-style:none}
+.ev ul{margin:0;padding:0;display:grid;gap:4px}
+.vazio{text-align:center;color:var(--muted);padding:28px 14px}
+.sheet{position:fixed;inset:auto 0 0;z-index:20;background:var(--surface);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px #0004;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-height:85vh;overflow:auto}
+.sheetin{max-width:560px;margin:0 auto;display:grid;gap:10px}
+.sheet h2{font-family:var(--font-display);font-size:17px;margin:0}
+.msg{white-space:pre-wrap;background:var(--surface-2);border-radius:10px;padding:12px;font-size:13.5px;max-height:42vh;overflow:auto}
+.veil{position:fixed;inset:0;z-index:15;background:#0006}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;max-width:calc(100% - 32px);pointer-events:none;opacity:0;transition:opacity .25s}
+.toast.on{opacity:1}
+footer{margin-top:22px;font-size:12.5px;color:var(--muted);display:grid;gap:6px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+@media (max-width:360px){.ptop{grid-template-columns:84px 1fr}.foto{width:84px;height:84px}.kpi strong{font-size:17px}}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 12H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></div>
+      <div><h1>Robô de Achadinhos</h1><small>Shopee + Mercado Livre · painel no celular</small></div>
+    </div>
+    <nav class="tabs" aria-label="Abas do painel">
+      <button class="tab" aria-current="page">Achadinhos</button>
+      <button class="tab" data-outra>Painel</button>
+      <button class="tab" data-outra>Compartilhar</button>
+      <button class="tab" data-outra>Fila</button>
+      <button class="tab" data-outra>Configurações</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="demo" role="note">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+    <div><b>Prévia de design com dados de exemplo.</b> Todos os produtos, lojas, preços e comissões desta página são fictícios. Nenhum link leva a uma oferta real e nada é enviado.</div>
+  </div>
+
+  <section class="card status" aria-label="Situação do robô">
+    <div class="sline">
+      <div><span class="dot" id="dot"></span><b id="stTxt">Robô desligado</b><br><small class="nota" id="stSub">Ligue para começar a pesquisar</small></div>
+      <button class="sw" id="sw" role="switch" aria-checked="false" aria-label="Ligar ou desligar o robô"></button>
+    </div>
+    <div class="runs">
+      <div><b style="color:var(--shopee)">Shopee</b> · última pesquisa às 14:20 · 248 vistos, 9 aprovados</div>
+      <div><b style="color:var(--ml)">Mercado Livre</b> · última pesquisa às 14:12 · 196 vistos, 6 aprovados</div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><strong>15</strong><span>aprovados hoje</span></div>
+      <div class="kpi"><strong>11</strong><span>enviados ao Telegram</span></div>
+      <div class="kpi"><strong>R$ 92,40</strong><span>comissão potencial</span></div>
+    </div>
+  </section>
+
+  <section class="filters" aria-label="Filtros">
+    <div class="chips" id="chips" role="group" aria-label="Status"></div>
+    <div class="row2">
+      <select class="field" id="loja" aria-label="Loja"><option value="">Todas as lojas</option><option value="shopee">Shopee</option><option value="ml">Mercado Livre</option></select>
+      <input class="field" id="busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto">
+    </div>
+  </section>
+
+  <section class="feed" id="feed" aria-live="polite"></section>
+
+  <footer>
+    <div>Esta é só a aparência da aba <b>Achadinhos</b>. No painel real, os cards mostram produtos encontrados pelo robô no seu PC, e o botão de oferta só aparece com link de afiliado validado.</div>
+    <div>Prévia estática · sem robô, sem banco de dados, sem APIs.</div>
+  </footer>
+</main>
+
+<div class="veil" id="veil" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden>
+  <div class="sheetin">
+    <h2 id="shT">Compartilhar no WhatsApp</h2>
+    <small class="nota">No painel real, o texto leva o seu link de afiliado. Aqui o link é de exemplo.</small>
+    <div class="msg" id="msg"></div>
+    <div class="acts">
+      <button class="btn pri" id="copiar">Copiar texto</button>
+      <button class="btn" id="fechar">Fechar</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+const ICONES={
+ fone:'<path d="M5 14v-2a7 7 0 0 1 14 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>',
+ fritadeira:'<rect x="5" y="3" width="14" height="18" rx="4"/><rect x="8" y="12" width="8" height="6" rx="1.5"/><circle cx="12" cy="7.5" r="1.8"/>',
+ relogio:'<rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6l1-4h4l1 4M9 18l1 4h4l1-4"/><path d="M12 9.5V12l1.5 1"/>',
+ mop:'<path d="M14 2l-4 13"/><path d="M5 15h10l2 6H3z"/>',
+ tenis:'<path d="M2 17h20v2H2z"/><path d="M2 17c0-4 2-9 5-9l3 3 4-1c3 0 6 3 8 7"/><path d="M9 12l1.5 1.5M12 11l1.5 1.5"/>',
+ bateria:'<rect x="6" y="4" width="12" height="17" rx="2.5"/><path d="M10 2h4"/><path d="M12.5 8l-3 5h4l-3 5"/>',
+ perfume:'<rect x="6" y="9" width="12" height="12" rx="3"/><path d="M10 9V6h4v3M9 4h6"/>',
+ furadeira:'<path d="M3 8h11a3 3 0 0 1 0 6H8l-2 7H3l2-7"/><path d="M17 11h4"/>',
+ garrafa:'<path d="M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3z"/><path d="M7 12h10"/>',
+ luminaria:'<path d="M8 3h8l3 8H5z"/><path d="M12 11v8M8 21h8"/>'
+};
+const FUNDOS=["#ffe7df","#e6ecff","#e3f4e8","#fff1c9","#efe7fd","#e0f2fe"];
+const P=[
+ {id:1,pl:"shopee",st:"publicado",nota:86.4,t:"Fone Bluetooth TWS com cancelamento de ruído e estojo de carga",ic:"fone",de:189.9,por:79.9,off:58,av:4.8,nav:2140,v:5300,loja:"Áudio Prime Store",oficial:true,cp:12,cv:9.59,env:"hoje, 14:31",hist:[129.9,119.9,109.9,99.9,89.9,79.9]},
+ {id:2,pl:"ml",st:"publicado",nota:81.2,t:"Fritadeira elétrica sem óleo 4 litros digital",ic:"fritadeira",de:499.9,por:289.9,off:42,av:4.7,nav:880,v:1200,loja:"CasaFácil Oficial",oficial:true,cp:8,cv:23.19,cpEst:true,env:"hoje, 13:05",hist:[449.9,429.9,399.9,349.9,319.9,289.9]},
+ {id:3,pl:"shopee",st:"na_fila",nota:77.9,t:"Smartwatch esportivo com monitor cardíaco e GPS",ic:"relogio",de:259.9,por:139.9,off:46,av:4.6,nav:960,v:2800,loja:"TechWear",cp:10,cv:13.99,hist:[219.9,199.9,189.9,159.9,139.9]},
+ {id:4,pl:"ml",st:"aprovado",nota:72.3,t:"Mop giratório com balde e 2 refis de microfibra",ic:"mop",de:129.9,por:84.9,off:35,av:4.7,nav:3400,v:9100,loja:"Limpa Bem",cp:null,cv:null,hist:[109.9,104.9,99.9,94.9,84.9]},
+ {id:5,pl:"shopee",st:"aguardando",nota:69.8,t:"Tênis de corrida leve com amortecimento",ic:"tenis",de:219.9,por:139.9,off:36,av:4.5,nav:410,v:760,loja:"Passo Certo",cp:9,cv:12.59,hist:[189.9,179.9,159.9,139.9]},
+ {id:6,pl:"shopee",st:"publicado",nota:74.5,t:"Carregador portátil 20.000 mAh com carga rápida",ic:"bateria",de:149.9,por:89.9,off:40,av:4.8,nav:1730,v:6400,loja:"Energia Já",cp:11,cv:9.89,env:"ontem, 20:14",hist:[139.9,129.9,119.9,99.9,89.9]},
+ {id:7,pl:"ml",st:"publicado",nota:70.1,t:"Furadeira de impacto 650 W com maleta e brocas",ic:"furadeira",de:279.9,por:189.9,off:32,av:4.7,nav:620,v:1500,loja:"Ferramentas Forte",oficial:true,cp:7,cv:13.29,cpEst:true,env:"ontem, 18:40",hist:[259.9,249.9,229.9,199.9,189.9]},
+ {id:8,pl:"shopee",st:"descartado",nota:41.0,t:"Perfume importado 100 ml fragrância amadeirada",ic:"perfume",de:399.9,por:119.9,off:70,av:4.1,nav:95,v:210,loja:"Loja Exemplo",cp:6,cv:7.19,motivo:"Promoção suspeita: preço “De” acima de tudo o que já foi visto (máx. R$ 139,90)",hist:[124.9,119.9,129.9,119.9]},
+ {id:9,pl:"ml",st:"descartado",nota:38.6,t:"Garrafa térmica 1 litro aço inox",ic:"garrafa",de:79.9,por:69.9,off:13,av:4.4,nav:300,v:900,loja:"Térmicos & Cia",cp:null,cv:null,motivo:"Desconto insuficiente (mínimo 15%)",hist:[74.9,72.9,69.9]},
+ {id:10,pl:"shopee",st:"publicado",nota:68.2,t:"Luminária de mesa LED com 3 temperaturas de cor",ic:"luminaria",de:99.9,por:54.9,off:45,av:4.7,nav:1120,v:3900,loja:"Casa Iluminada",cp:13,cv:7.14,env:"ontem, 11:22",hist:[89.9,79.9,69.9,59.9,54.9]}
+];
+const ST={publicado:["Enviado ao Telegram","s-ok"],na_fila:["Na fila","s-warn"],aguardando:["Aguardando sua aprovação","s-warn"],aprovado:["Aprovado","s-ok"],descartado:["Descartado","s-bad"]};
+const FILTROS={aprovados:["Aprovados",p=>p.st!=="descartado"],enviados:["Enviados",p=>p.st==="publicado"],fila:["Na fila",p=>p.st==="na_fila"||p.st==="aguardando"],descartados:["Descartados",p=>p.st==="descartado"],todos:["Todos",()=>true]};
+const E={filtro:"aprovados",loja:"",q:"",aberto:{},ligado:false};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl=v=>"R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600)}
+
+function foto(p,i){return `<div class="foto" style="background:${FUNDOS[i%FUNDOS.length]}" role="img" aria-label="Ilustração: ${esc(p.t)}"><svg viewBox="0 0 24 24" fill="none" stroke="#1b2030" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONES[p.ic]}</svg></div>`}
+function spark(h){const w=300,ht=56,pad=6,mn=Math.min(...h),mx=Math.max(...h);
+ const x=i=>pad+i*(w-2*pad)/(h.length-1),y=v=>mx===mn?ht/2:pad+(mx-v)/(mx-mn)*(ht-2*pad);
+ const pts=h.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+ const area=`${x(0)},${ht} ${pts} ${x(h.length-1)},${ht}`;
+ return `<svg viewBox="0 0 ${w} ${ht}" preserveAspectRatio="none" aria-label="Histórico de preço"><polygon points="${area}" fill="currentColor" opacity=".12"/><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="${x(h.length-1)}" cy="${y(h[h.length-1])}" r="4" fill="currentColor"/></svg>`}
+
+function card(p,i){
+ const s=ST[p.st];const vivo=p.st!=="descartado";
+ const com=p.cv==null?`<span>Comissão</span><span class="nota">desconhecida (ML sem tabela)</span>`:
+  `<span>Comissão ${p.cpEst?"estimada":"informada pela API"}</span><strong>${brl(p.cv)} <span class="nota">(${p.cp}%)</span></strong>`;
+ const h=E.aberto[p.id]?`<div class="hist">${spark(p.hist)}<div class="ev"><small>mín ${brl(Math.min(...p.hist))} · máx ${brl(Math.max(...p.hist))} · ${p.hist.length} registros</small><ul>
+   <li>Encontrado pelo robô há ${p.hist.length} dias</li>${p.env?`<li>Enviado ao seu Telegram: ${p.env}</li>`:""}</ul></div></div>`:"";
+ return `<article class="card prod">
+  <div class="ptop">${foto(p,i)}<div style="min-width:0">
+   <div class="meta"><span class="pill ${p.pl==="shopee"?"p-shopee":"p-ml"}">${p.pl==="shopee"?"Shopee":"Mercado Livre"}</span><span class="pill ${s[1]}">${s[0]}</span><span class="nota">nota ${p.nota.toFixed(1)}</span></div>
+   <div class="ptit">${esc(p.t)}</div>
+   <div class="precos"><span class="preco">${brl(p.por)}</span><span class="de">${brl(p.de)}</span><span class="off">${p.off}% OFF</span></div>
+  </div></div>
+  <div class="det"><span>★ <b>${p.av.toFixed(1)}</b> (${p.nav.toLocaleString("pt-BR")})</span><span><b>${p.v.toLocaleString("pt-BR")}</b> vendidos</span><span>Loja <b>${esc(p.loja)}</b>${p.oficial?" · oficial":""}</span></div>
+  <div class="com">${com}</div>
+  ${p.motivo?`<div class="motivo">${esc(p.motivo)}</div>`:""}
+  <div class="acts">
+   ${vivo?`<button class="btn pri" data-share="${p.id}">Compartilhar</button><button class="btn" data-oferta="${p.id}">Oferta (afiliado)</button>`:`<button class="btn" disabled>Sem link de afiliado</button><button class="btn" data-oferta="${p.id}">Ver na loja</button>`}
+   <button class="btn full" data-hist="${p.id}" aria-expanded="${!!E.aberto[p.id]}">${E.aberto[p.id]?"Ocultar histórico":"Histórico de preço"}</button>
+  </div>${h}</article>`}
+
+function render(){
+ $("#chips").innerHTML=Object.entries(FILTROS).map(([k,[n,f]])=>`<button class="chip" aria-pressed="${k===E.filtro}" data-f="${k}">${n}<span class="n">${P.filter(f).length}</span></button>`).join("");
+ const q=E.q.trim().toLowerCase();
+ const l=P.filter(FILTROS[E.filtro][1]).filter(p=>!E.loja||p.pl===E.loja).filter(p=>!q||p.t.toLowerCase().includes(q));
+ $("#feed").innerHTML=l.length?l.map((p)=>card(p,P.indexOf(p))).join(""):`<div class="card vazio">Nenhum produto de exemplo neste filtro.</div>`;
+}
+function texto(p){return `*🔥 ACHADINHO IMPERDÍVEL!*\n\n*${p.t}*\n\n💰 De: ~${brl(p.de)}~\n🔥 Por apenas: *${brl(p.por)}*\n📉 *${p.off}% OFF*\n⭐ ${p.av.toFixed(1)} · 📦 ${p.v.toLocaleString("pt-BR")} vendidos\n\n🛒 COMPRE AQUI:\nhttps://exemplo.invalid/oferta-${p.id}\n\n_🏷️ ${p.pl==="shopee"?"Shopee":"Mercado Livre"} • #publi link de afiliado. Preço e disponibilidade sujeitos a alterações._\n\n(Texto de exemplo — prévia de design)`}
+function abrir(p){$("#msg").textContent=texto(p);$("#veil").hidden=false;$("#sheet").hidden=false;$("#copiar").focus()}
+function fechar(){$("#veil").hidden=true;$("#sheet").hidden=true}
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.f){E.filtro=b.dataset.f;render()}
+ else if(b.dataset.hist){E.aberto[b.dataset.hist]=!E.aberto[b.dataset.hist];render()}
+ else if(b.dataset.share){abrir(P.find(p=>p.id==b.dataset.share))}
+ else if(b.dataset.oferta){toast("Prévia: no painel real este botão abre a oferta.")}
+ else if(b.hasAttribute("data-outra")){toast("Nesta prévia só a aba Achadinhos está disponível.")}
+});
+$("#loja").addEventListener("change",e=>{E.loja=e.target.value;render()});
+$("#busca").addEventListener("input",e=>{E.q=e.target.value;render()});
+$("#veil").addEventListener("click",fechar);$("#fechar").addEventListener("click",fechar);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")fechar()});
+$("#copiar").addEventListener("click",async()=>{const t=$("#msg").textContent;
+ try{await navigator.clipboard.writeText(t);toast("Texto copiado.")}catch(_){const r=document.createRange();r.selectNodeContents($("#msg"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Texto selecionado: toque em Copiar.")}});
+function sw(){const on=E.ligado;$("#sw").setAttribute("aria-checked",on);$("#dot").style.background=on?"var(--ok)":"var(--bad)";
+ $("#stTxt").textContent=on?"Robô ligado":"Robô desligado";$("#stSub").textContent=on?"Pesquisando a cada 20 min (exemplo)":"Ligue para começar a pesquisar"}
+$("#sw").addEventListener("click",()=>{E.ligado=!E.ligado;sw();toast(E.ligado?"Prévia: robô ligado (só visual).":"Prévia: robô desligado (só visual).")});
+sw();render();
+})();
+</script>
+
+</body>
+</html>

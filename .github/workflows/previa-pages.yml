@@ -1,0 +1,33 @@
+# Publica SOMENTE a pasta previa/ (prévia estática de design, dados fictícios) no GitHub Pages.
+# Não executa o robô, não usa credenciais e não acessa APIs. Grátis em repositório público.
+# Requisito único (manual, uma vez): Settings → Pages → Build and deployment → Source: "GitHub Actions".
+name: Prévia do painel (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths: ["previa/**", ".github/workflows/previa-pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: previa-pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: previa
+      - id: deploy
+        uses: actions/deploy-pages@v4
