@@ -1,0 +1,8 @@
+.env
+dados/
+!dados/.gitkeep
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log
