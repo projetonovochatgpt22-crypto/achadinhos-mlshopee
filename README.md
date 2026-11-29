@@ -31,6 +31,8 @@ O robô funciona como seu **assistente de garimpo**. Ele pesquisa, analisa e ger
 
 ## 1. Instalação (no seu computador)
 
+> **Windows:** siga o guia simples em **[docs/WINDOWS.md](docs/WINDOWS.md)**. Ele cobre instalação, Telegram, Shopee e Mercado Livre, passo a passo.
+
 Requisito: **Python 3.10+** ([python.org](https://www.python.org/downloads/); no Windows, marque *Add to PATH*).
 
 | | Windows | Linux / macOS |
