@@ -136,7 +136,7 @@ def kv_set(chave, valor):
 
 def erro(modulo: str, mensagem: str, detalhe: str = ""):
     execute("INSERT INTO erros(data,modulo,mensagem,detalhe) VALUES(?,?,?,?)",
-            (agora(), modulo, str(mensagem)[:500], str(detalhe)[:4000]))
+            (agora(), modulo, config.ocultar(mensagem)[:500], config.ocultar(detalhe)[:4000]))
 
 
 def limpar_antigos(dias_hist=120, dias_erros=30):

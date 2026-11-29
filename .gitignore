@@ -6,3 +6,11 @@ __pycache__/
 .venv/
 venv/
 *.log
+# nunca publicar credenciais, bancos, backups ou logs
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite*
+backup*
+*.pid

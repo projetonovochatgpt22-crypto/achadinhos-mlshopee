@@ -86,18 +86,19 @@ O painel abre em **http://127.0.0.1:8000**. Tudo fica salvo em `dados/` (banco S
 
 A aba **Custos** do painel lista os serviços em uso. Hoje, tudo é gratuito, exceto o WhatsApp (pago pela Meta, opcional e desligado por padrão). Nenhum serviço pago é ativado automaticamente.
 
-## 6. Migrar para a nuvem (24 h)
+## 6. Nuvem 24 h
 
-O mesmo código roda em servidor, sem reconstruir nada:
+O passo a passo completo, feito pelo celular, está em **[docs/IMPLANTACAO.md](docs/IMPLANTACAO.md)**. Ele compara Railway, Google Cloud, Oracle, VPS e outras opções, com custos.
 
-```bash
-# em uma VPS com Docker
-git clone <seu-repo> && cd achadinhos-mlshopee
-cp -r /caminho/do/seu/pc/dados ./dados   # opcional: leva banco e .env junto
-PAINEL_SENHA='uma-senha-forte' docker compose up -d
-```
+| Arquivo | Para quê |
+|---|---|
+| `Dockerfile` | imagem com healthcheck em `/saude` |
+| `railway.json` | deploy no Railway a partir do GitHub (volume em `/app/dados`) |
+| `docker-compose.yml` + `deploy/Caddyfile` | VM/VPS com HTTPS automático (`--profile https`) |
+| `scripts/instalar-servidor.sh` | instala tudo em Ubuntu com um comando |
+| `scripts/atualizar-servidor.sh` | atualiza sem perder dados |
 
-Sem Docker, use `scripts/robo-achadinhos.service` (systemd). Com o painel exposto na rede (`ROBO_HOST=0.0.0.0`), a senha (`PAINEL_SENHA`) é obrigatória. O ideal é colocar HTTPS (ex.: Caddy ou Nginx) na frente. A Redirect URI do ML pode então apontar para `https://seu-dominio/api/ml/callback`.
+Fora do PC, a variável `PAINEL_SENHA` é obrigatória. Os dados ficam em `/app/dados`, que deve ser um volume persistente. Backup: `/api/backup`.
 
 ## 7. Segurança
 
