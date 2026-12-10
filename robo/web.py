@@ -278,6 +278,10 @@ def salvar_canal(d: dict = Body(...)):
     campos = (d.get("nome") or d["destino"], str(d["destino"]).strip(), int(bool(d.get("ativo", True))),
               (d.get("campanha") or "").strip(), int(d.get("intervalo_seg") or 0),
               d.get("plataformas") or "shopee,mercadolivre")
+    if not d.get("id"):  # mesmo chat/grupo já cadastrado -> atualiza em vez de duplicar
+        existente = db.one("SELECT id FROM canais WHERE tipo=? AND destino=?", (tipo, campos[1]))
+        if existente:
+            d["id"] = existente["id"]
     if d.get("id"):
         db.execute("UPDATE canais SET nome=?,destino=?,ativo=?,campanha=?,intervalo_seg=?,plataformas=? WHERE id=?", (*campos, int(d["id"])))
     else:

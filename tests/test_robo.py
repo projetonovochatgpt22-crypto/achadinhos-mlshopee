@@ -137,3 +137,48 @@ def test_publicacao_bloqueada_sem_link_confirmado():
     mmod.motor.enfileirar(r["id"])
     ok = asyncio.run(mmod.motor.publicar_item(db.one("SELECT * FROM fila"), db.one("SELECT * FROM canais")))
     assert not ok and db.one("SELECT status FROM fila")["status"] == "bloqueado"
+
+
+def test_produto_parecido_de_outra_loja_nao_repete():
+    from robo.motor import motor
+    db.execute("INSERT INTO canais(tipo,nome,destino) VALUES('telegram','eu','123')")
+    r = analise.registrar(oferta(titulo="Fone de Ouvido Bluetooth TWS Pro 5.3 Sem Fio com Microfone"))
+    motor.enfileirar(r["id"])
+    r2 = analise.registrar(oferta(item_id="2", titulo="Fone Bluetooth TWS Pro Sem Fio 5.3 com Microfone Original"))
+    assert r2["status"] == "descartado" and "equivalente" in r2["motivo"]
+    r3 = analise.registrar(oferta(item_id="3", titulo="Panela de Pressão Elétrica 5 Litros Inox"))
+    assert r3["aprovado"]
+
+
+def test_mesmo_chat_nao_duplica_e_nao_recebe_2x(monkeypatch):
+    import asyncio
+    import base64
+    from fastapi.testclient import TestClient
+    from robo import motor as mmod, web
+    monkeypatch.setenv("PAINEL_SENHA", "senha-forte-123")
+    web._falhas.clear()
+    cli = TestClient(web.app, headers={"Authorization": "Basic " + base64.b64encode(b"x:senha-forte-123").decode()})
+    for _ in range(3):
+        cli.post("/api/canais", json={"tipo": "telegram", "destino": "123", "nome": "Meu Telegram"})
+    assert db.scalar("SELECT COUNT(*) FROM canais") == 1
+    # mesmo que já existam dois cadastros antigos do mesmo chat, ele recebe só uma vez
+    db.execute("INSERT INTO canais(tipo,nome,destino) VALUES('telegram','dup','123')")
+    r = analise.registrar(oferta())
+    assert mmod.motor.enfileirar(r["id"]) == 2
+    enviados = []
+
+    async def link(url, subs):
+        return "https://s.shopee.com.br/x"
+
+    async def ok(_):
+        return True
+
+    async def envio(chat, txt, img, botoes=None):
+        enviados.append(chat)
+        return "1"
+    monkeypatch.setattr(shopee, "gerar_link", link)
+    monkeypatch.setattr(shopee, "validar_link", ok)
+    monkeypatch.setattr(mmod.telegram, "enviar", envio)
+    for item in db.query("SELECT * FROM fila ORDER BY id"):
+        asyncio.run(mmod.motor.publicar_item(item, db.one("SELECT * FROM canais WHERE id=?", (item["canal_id"],))))
+    assert enviados == ["123"]
