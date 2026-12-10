@@ -281,6 +281,12 @@ class Motor:
         if not p:
             db.execute("UPDATE fila SET status='cancelado', erro='produto removido' WHERE id=?", (item["id"],))
             return False
+        ja = db.one("""SELECT pu.id FROM publicacoes pu JOIN canais c ON c.id=pu.canal_id
+                       WHERE pu.produto_id=? AND c.destino=? AND pu.enviado_em>?""",
+                    (p["id"], canal["destino"], db.agora() - int(ajustes.get("dias_sem_repetir")) * 86400))
+        if ja:
+            db.execute("UPDATE fila SET status='cancelado', erro='já enviado a este chat' WHERE id=?", (item["id"],))
+            return False
         if p["status"] != "na_fila":
             db.execute("UPDATE fila SET status='cancelado', erro=? WHERE id=?", (f"produto agora: {p['status']}", item["id"]))
             return False

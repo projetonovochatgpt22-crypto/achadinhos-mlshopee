@@ -23,6 +23,15 @@ def chave_titulo(titulo: str) -> str:
     return " ".join(sorted(set(palavras[:10])))
 
 
+def parecidos(a: str, b: str) -> float:
+    """Similaridade entre duas chaves de título (0 a 1), pelas palavras em comum."""
+    x, y = set(a.split()), set(b.split())
+    return len(x & y) / len(x | y) if x and y else 0.0
+
+
+SIMILARIDADE_REPETIDO = 0.6
+
+
 def desconto_real(produto_id, preco, preco_orig_declarado):
     """Compara com o histórico próprio (60 dias). Retorna (desconto_efetivo, referencia, suspeita, motivo)."""
     hist = db.query("SELECT preco, data FROM historico_precos WHERE produto_id=? AND data > strftime('%s','now') - 60*86400",
@@ -129,10 +138,13 @@ def registrar(oferta: dict, aj: dict | None = None) -> dict:
             status, motivo = "publicado", "já publicado recentemente sem melhora de preço"
     if ok and status == "aprovado":
         ch = chave_titulo(oferta["titulo"])
-        dup = db.one("""SELECT id FROM produtos WHERE chave_titulo=? AND id<>? AND
-                        (status IN ('na_fila','aguardando_aprovacao') OR ultima_publicacao > ?)""",
-                     (ch, pid or 0, agora - 2 * 86400))
-        if dup and ch:
+        janela = agora - max(2, int(aj["dias_sem_repetir"])) * 86400
+        recentes = db.query("""SELECT chave_titulo FROM produtos WHERE id<>? AND chave_titulo IS NOT NULL AND
+                               (status IN ('na_fila','aguardando_aprovacao') OR ultima_publicacao > ?)""",
+                            (pid or 0, janela))
+        dup = ch and any(r["chave_titulo"] == ch or parecidos(ch, r["chave_titulo"]) >= SIMILARIDADE_REPETIDO
+                         for r in recentes)
+        if dup:
             status, motivo = "descartado", "produto equivalente já na fila/publicado"
 
     extra = {k: oferta.get(k) for k in ("preco_max", "offer_link", "shop_id", "desconto_efetivo", "condicao", "descricao") if oferta.get(k) is not None}
